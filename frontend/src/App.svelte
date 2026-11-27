@@ -1,106 +1,103 @@
 <script lang="ts">
-  import {onMount} from 'svelte';
-  import {Events, WML} from "@wailsio/runtime";
-  import {GreetService} from "../bindings/changeme";
+  import { onMount } from 'svelte';
+  import { getModuleById } from './data/modules';
+  import { getLesson } from './data/lessons';
+  import { progressStore } from './lib/progressStore.svelte';
 
-  const wailsVersion = "v3.0.0";
+  import TopNav from './components/TopNav.svelte';
+  import HomeView from './components/HomeView.svelte';
+  import ModuleView from './components/ModuleView.svelte';
+  import LessonWorkspace from './components/LessonWorkspace.svelte';
 
-  let name: string = $state('');
-  let time: string = $state('Listening for Time event...');
+  type RouteState =
+    | { view: 'home' }
+    | { view: 'module'; moduleId: string }
+    | { view: 'lesson'; moduleId: string; lessonId: string };
 
-  let titleNameEl: HTMLElement;
-  let toastEl: HTMLElement;
-  let resultEl: HTMLElement;
-  let toastTimer: ReturnType<typeof setTimeout>;
+  function parseHash(): RouteState {
+    const raw = window.location.hash.replace(/^#\/?/, '').trim();
+    if (!raw) return { view: 'home' };
+    const parts = raw.split('/').filter(Boolean);
+    if (parts[0] === 'module' && parts[1]) {
+      return { view: 'module', moduleId: parts[1] };
+    }
+    if (parts[0] === 'lesson' && parts[1] && parts[2]) {
+      return { view: 'lesson', moduleId: parts[1], lessonId: parts[2] };
+    }
+    return { view: 'home' };
+  }
+
+  let route = $state<RouteState>(parseHash());
 
   onMount(() => {
-    Events.On('time', (v: any) => {
-      // On a narrow screen the full RFC1123 stamp is too wide for the footer, so
-      // show just the clock time there (matching the CSS breakpoint).
-      const full = v.data;
-      const compact = (full.match(/\d{1,2}:\d{2}:\d{2}/) || [full])[0];
-      time = window.matchMedia('(max-width: 640px)').matches ? compact : full;
-    });
-    // Wire up data-wml-openURL links (logos + footer "Docs" link).
-    WML.Reload();
+    void progressStore.init();
+
+    const onHashChange = () => {
+      route = parseHash();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   });
 
-  // Crossfade the framework word in the heading ("Wails + Svelte") to the name
-  // the user entered ("Wails + <name>"): the old word fades out while the new one
-  // fades in over the same spot.
-  function swapTitleName(name: string): void {
-    const current = titleNameEl.querySelector('.title-name-text:not(.is-outgoing)');
-    if (!current || current.textContent === name) {
-      return;
-    }
-    const incoming = document.createElement('span');
-    incoming.className = 'title-name-text is-entering';
-    incoming.textContent = name;
-    current.classList.add('is-outgoing');
-    titleNameEl.appendChild(incoming);
-    // Force a reflow so the transitions run from the starting state.
-    void incoming.offsetWidth;
-    incoming.classList.remove('is-entering');
-    current.classList.add('is-leaving');
-    current.addEventListener('transitionend', () => current.remove(), {once: true});
+  function navigateHome() {
+    window.location.hash = '#/';
+    route = { view: 'home' };
   }
 
-  // Pop the toast with the message Go returned, then auto-dismiss it.
-  function showToast(message: string): void {
-    resultEl.innerText = message;
-    toastEl.classList.add('is-visible');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 4000);
+  function navigateModule(moduleId: string) {
+    window.location.hash = `#/module/${moduleId}`;
+    route = { view: 'module', moduleId };
   }
 
-  const doGreet = (): void => {
-    let n = name || 'anonymous';
-    swapTitleName(n);
-    GreetService.Greet(n).then(showToast).catch(console.error);
+  function navigateLesson(moduleId: string, lessonId: string) {
+    window.location.hash = `#/lesson/${moduleId}/${lessonId}`;
+    route = { view: 'lesson', moduleId, lessonId };
   }
+
+  const activeModule = $derived(
+    route.view === 'home' ? undefined : getModuleById(route.moduleId)
+  );
+  const activeLesson = $derived(
+    route.view === 'lesson' ? getLesson(route.moduleId, route.lessonId) : undefined
+  );
 </script>
 
-<main class="container">
-  <header class="brand">
-    <span class="brand-mark" data-wml-openURL="https://v3.wails.io">
-      <img src="/wails.png" class="brand-logo" alt="Wails logo"/>
-    </span>
-    <span class="brand-badge" data-wml-openURL="https://svelte.dev">
-      <img src="/svelte.svg" alt="Svelte logo"/>
-    </span>
-  </header>
+<div class="app-shell">
+  <TopNav
+    {activeModule}
+    {activeLesson}
+    onNavigateHome={navigateHome}
+    onNavigateModule={navigateModule}
+  />
 
-  <h1 class="title"><span class="title-accent">Wails +</span> <span class="title-name" bind:this={titleNameEl}><span class="title-name-text">Svelte</span></span></h1>
-  <p class="subtitle">Build beautiful cross-platform apps with Go and Svelte.</p>
-
-  <div class="greet">
-    <div class="input-box">
-      <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <input aria-label="input" class="input" bind:value={name} type="text" placeholder="Your name" autocomplete="off"/>
-      <button aria-label="greet-btn" class="btn" onclick={doGreet}>Greet
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </button>
-    </div>
-  </div>
-</main>
-
-<hr class="footer-divider"/>
-<footer class="footer">
-  <span class="footer-version">{wailsVersion}</span>
-  <span class="footer-time">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-    <span>{time}</span>
-  </span>
-  <a class="footer-docs" data-wml-openURL="https://v3.wails.io" aria-label="Wails documentation">Docs
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-  </a>
-</footer>
-
-<div class="toast" bind:this={toastEl} role="status" aria-live="polite">
-  <span class="toast-label">From Go</span>
-  <span aria-label="result" class="toast-msg" bind:this={resultEl}></span>
+  {#if route.view === 'lesson' && activeModule && activeLesson}
+    <LessonWorkspace
+      moduleMeta={activeModule}
+      lesson={activeLesson}
+      onBackModule={navigateModule}
+      onOpenLesson={navigateLesson}
+    />
+  {:else if route.view === 'module' && activeModule && activeModule.status === 'available'}
+    <ModuleView
+      moduleMeta={activeModule}
+      onBackHome={navigateHome}
+      onOpenLesson={navigateLesson}
+    />
+  {:else}
+    <HomeView
+      onOpenModule={navigateModule}
+      onOpenLesson={navigateLesson}
+    />
+  {/if}
 </div>
 
 <style>
-  /* Put your standard CSS here */
+  .app-shell {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    --wails-draggable: no-drag;
+  }
 </style>
