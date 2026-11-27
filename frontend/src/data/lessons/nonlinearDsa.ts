@@ -14,7 +14,7 @@ export const NONLINEAR_DSA_LESSONS: LessonMeta[] = [
     id: 'binary-search-tree',
     moduleId: 'dsa',
     title: 'Binary Search Tree (BST)',
-    level: 'intermediate',
+    level: 'advanced',
     summary: 'Hierarchical tree where left descendants are strictly smaller and right descendants are larger.',
     concept:
       'Every comparison at a BST node eliminates half the remaining subtrees on average—allowing O(log n) insert and search on balanced trees.',
@@ -791,9 +791,9 @@ public int ExtractMin() {
 
   {
     id: 'graph-bfs-dfs',
-    moduleId: 'dsa',
+    moduleId: 'graphs',
     title: 'Graph Traversal (BFS & DFS)',
-    level: 'advanced',
+    level: 'basic',
     summary: 'Explores connected graph vertices layer-by-layer with a Queue (BFS) or depth-first with a Stack (DFS).',
     concept:
       'Switching only the frontier container between a FIFO Queue (BFS) and a LIFO Stack (DFS) transforms the traversal from shortest-hop level order to deep path exploration.',

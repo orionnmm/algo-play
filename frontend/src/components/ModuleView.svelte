@@ -15,6 +15,7 @@
   } = $props();
 
   let selectedLevel = $state<'all' | DifficultyLevel>('all');
+  let showSyllabus = $state(false);
 
   const lessons = $derived(getLessonsForModule(moduleMeta.id));
   const completedCount = $derived(
@@ -25,10 +26,10 @@
   );
   const pct = $derived(lessons.length > 0 ? Math.round((completedCount / lessons.length) * 100) : 0);
 
-  const levels: { id: DifficultyLevel; title: string; subtitle: string }[] = [
-    { id: 'basic', title: 'Basic Level', subtitle: 'Core mechanics, linear scans, and fundamental invariants.' },
-    { id: 'intermediate', title: 'Intermediate Level', subtitle: 'Divide & conquer, pointers, trees, and collision handling.' },
-    { id: 'advanced', title: 'Advanced Level', subtitle: 'Dynamic programming tables, priority heaps, and graph algorithms.' }
+  const levels: { id: DifficultyLevel; title: string }[] = [
+    { id: 'basic', title: 'Basic' },
+    { id: 'intermediate', title: 'Intermediate' },
+    { id: 'advanced', title: 'Advanced' }
   ];
 
   const visibleLevels = $derived(
@@ -41,106 +42,132 @@
 </script>
 
 <main class="mod-page">
-  <div class="mod-header">
-    <button
-      class="back-btn"
-      onclick={() => {
-        soundEngine.playClick();
-        onBackHome();
-      }}
-    >
-      ← All Modules
-    </button>
-
-    <div class="mod-hero">
-      <div class="mod-hero-text">
-        <span class="mod-badge">{moduleMeta.badge}</span>
-        <h1>{moduleMeta.title}</h1>
-        <p>{moduleMeta.description}</p>
-      </div>
-
-      <div class="mod-progress-box">
-        <div class="mp-top tabular-nums">
-          <span>Completion</span>
-          <strong>{completedCount}/{lessons.length} ({pct}%)</strong>
-        </div>
-        <div class="mp-bar">
-          <div class="mp-fill" style="width: {pct}%"></div>
-        </div>
-      </div>
+  <header class="mod-top">
+    <div class="mod-title-block">
+      <button
+        class="btn-2d back-btn"
+        onclick={() => {
+          soundEngine.playClick();
+          onBackHome();
+        }}
+      >
+        ← modules
+      </button>
+      <h1>{moduleMeta.title}</h1>
+      <p>{moduleMeta.subtitle}</p>
     </div>
 
-    <div class="level-filters" role="tablist" aria-label="Filter lessons by level">
+    <div class="mod-stat-card tabular-nums">
+      <div class="ms-row">
+        <span>DONE</span>
+        <strong>{completedCount}/{lessons.length} ({pct}%)</strong>
+      </div>
+      <div class="ms-bar">
+        <div class="ms-fill" style="width: {pct}%"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar-row">
+    <div class="seg-2d" role="tablist" aria-label="Filter lessons by level">
       <button
-        class="filter-pill"
+        class="seg-btn"
         class:is-active={selectedLevel === 'all'}
         onclick={() => {
           soundEngine.playClick();
           selectedLevel = 'all';
         }}
       >
-        All Levels ({lessons.length})
+        ALL ({lessons.length})
       </button>
       {#each levels as lvl}
         {@const count = lessonsByLevel(lvl.id).length}
         <button
-          class="filter-pill"
+          class="seg-btn"
           class:is-active={selectedLevel === lvl.id}
           onclick={() => {
             soundEngine.playClick();
             selectedLevel = lvl.id;
           }}
         >
-          {lvl.title.replace(' Level', '')} ({count})
+          {lvl.title.toUpperCase()} ({count})
         </button>
       {/each}
     </div>
+
+    {#if moduleMeta.syllabus && moduleMeta.syllabus.length > 0}
+      <button
+        class="btn-2d"
+        onclick={() => {
+          soundEngine.playClick();
+          showSyllabus = !showSyllabus;
+        }}
+      >
+        {showSyllabus ? 'hide syllabus' : 'curriculum index'}
+      </button>
+    {/if}
   </div>
+
+  {#if showSyllabus && moduleMeta.syllabus}
+    <section class="syllabus-box">
+      <div class="syl-head">MODULES.md — Upcoming Topics in {moduleMeta.title}</div>
+      <div class="syl-grid">
+        {#each moduleMeta.syllabus as grp}
+          <div class="syl-col">
+            <span class="syl-lvl">{grp.level.toUpperCase()}</span>
+            <ul>
+              {#each grp.topics as topic}
+                <li>{topic}</li>
+              {/each}
+            </ul>
+          </div>
+        {/each}
+      </div>
+    </section>
+  {/if}
 
   <div class="levels-stack">
     {#each visibleLevels as lvl}
       {@const items = lessonsByLevel(lvl.id)}
       {#if items.length > 0}
         <section class="level-section">
-          <div class="lvl-head">
+          <div class="lvl-bar">
             <h2>{lvl.title}</h2>
-            <p>{lvl.subtitle}</p>
+            <span class="tabular-nums">{items.length}</span>
           </div>
 
           <div class="lesson-grid">
             {#each items as lesson, idx}
               {@const done = progressStore.isCompleted(moduleMeta.id, lesson.id)}
               {@const started = progressStore.isStarted(moduleMeta.id, lesson.id)}
-              <article class="lesson-card" class:is-done={done}>
-                <div class="lc-top">
-                  <span class="lc-lvl">{String(idx + 1).padStart(2, '0')} · {lesson.level}</span>
+              <button
+                type="button"
+                class="lesson-2d"
+                class:is-done={done}
+                onclick={() => {
+                  soundEngine.playClick();
+                  onOpenLesson(moduleMeta.id, lesson.id);
+                }}
+              >
+                <div class="l2d-top">
+                  <span class="l2d-idx tabular-nums">{String(idx + 1).padStart(2, '0')}</span>
                   {#if done}
-                    <span class="lc-status done">✓ Completed</span>
+                    <span class="l2d-badge done">DONE</span>
                   {:else if started}
-                    <span class="lc-status started">In Progress</span>
+                    <span class="l2d-badge">RESUME</span>
                   {:else}
-                    <span class="lc-status">Not Started</span>
+                    <span class="l2d-badge">{lesson.level.toUpperCase()}</span>
                   {/if}
                 </div>
 
                 <h3>{lesson.title}</h3>
-                <p class="lc-summary">{lesson.summary}</p>
+                <p class="l2d-desc">{lesson.summary}</p>
 
-                <div class="lc-meta">
-                  <div><span>Time</span><strong>{lesson.timeComplexity}</strong></div>
-                  <div><span>Space</span><strong>{lesson.spaceComplexity}</strong></div>
+                <div class="l2d-foot">
+                  <span class="l2d-cx">{lesson.timeComplexity} · {lesson.spaceComplexity}</span>
+                  <span class="l2d-go">open →</span>
                 </div>
-
-                <button
-                  class="lc-btn"
-                  onclick={() => {
-                    soundEngine.playClick();
-                    onOpenLesson(moduleMeta.id, lesson.id);
-                  }}
-                >
-                  {done ? 'Review Visualizer →' : started ? 'Resume Visualizer →' : 'Launch Visualizer →'}
-                </button>
-              </article>
+              </button>
             {/each}
           </div>
         </section>
@@ -152,173 +179,186 @@
 <style>
   .mod-page {
     width: 100%;
-    max-width: 1200px;
+    max-width: 1140px;
     margin: 0 auto;
     padding: 24px 24px 56px;
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 24px;
   }
 
-  .back-btn {
-    align-self: flex-start;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-secondary);
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 7px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    margin-bottom: 14px;
-  }
-
-  .back-btn:hover {
-    background: var(--surface-hover);
-    color: var(--text);
-    border-color: var(--border-strong);
-  }
-
-  .mod-hero {
+  .mod-top {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 24px;
+    gap: 20px;
     flex-wrap: wrap;
-    padding: 24px;
-    border-radius: 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    padding-bottom: 20px;
+    border-bottom: 1.5px solid var(--border);
   }
 
-  .mod-hero-text {
-    max-width: 660px;
-  }
-
-  .mod-badge {
-    display: inline-block;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.69rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 3px 8px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text-secondary);
-    margin-bottom: 10px;
-  }
-
-  .mod-hero h1 {
-    margin: 0 0 8px;
-    font-size: 1.9rem;
+  .mod-title-block h1 {
+    margin: 12px 0 4px;
+    font-size: 1.75rem;
     font-weight: 800;
     letter-spacing: -0.03em;
     color: var(--text);
   }
 
-  .mod-hero p {
+  .mod-title-block p {
     margin: 0;
+    font-size: 0.84rem;
     color: var(--text-secondary);
-    line-height: 1.58;
-    font-size: 0.92rem;
   }
 
-  .mod-progress-box {
-    min-width: 240px;
-    padding: 14px 16px;
-    border-radius: 10px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
+  .btn-2d {
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-2d);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--shadow-btn);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  .btn-2d:hover {
+    background: var(--surface-hover);
+  }
+  .btn-2d:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--shadow-btn);
+  }
+
+  .mod-stat-card {
+    min-width: 220px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border-2d);
+    border-radius: 4px;
+    background: var(--surface);
+    box-shadow: 3px 3px 0 var(--shadow-2d);
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
 
-  .mp-top {
+  .ms-row {
     display: flex;
     justify-content: space-between;
-    font-size: 0.8rem;
-    color: var(--text-secondary);
+    font-size: 0.74rem;
+    color: var(--text-muted);
   }
+  .ms-row strong { color: var(--text); }
 
-  .mp-top strong {
-    color: var(--text);
-  }
-
-  .mp-bar {
+  .ms-bar {
     height: 6px;
-    border-radius: 999px;
-    background: var(--border);
+    border: 1px solid var(--border-2d);
+    background: var(--surface-2);
+    border-radius: 2px;
     overflow: hidden;
   }
 
-  .mp-fill {
+  .ms-fill {
     height: 100%;
-    border-radius: 999px;
     background: var(--text);
-    transition: width 0.28s ease;
   }
 
-  .level-filters {
+  .toolbar-row {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     flex-wrap: wrap;
-    margin-top: 16px;
   }
 
-  .filter-pill {
-    padding: 7px 14px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
+  .seg-2d {
+    display: inline-flex;
+    border: 1.5px solid var(--border-2d);
+    border-radius: 4px;
+    overflow: hidden;
     background: var(--surface);
+  }
+
+  .seg-btn {
+    border: none;
+    border-right: 1px solid var(--border);
+    background: transparent;
     color: var(--text-secondary);
-    font-size: 0.79rem;
-    font-weight: 600;
+    font-size: 0.73rem;
+    font-weight: 700;
+    padding: 7px 13px;
     cursor: pointer;
-    transition: all 0.14s ease;
   }
-
-  .filter-pill:hover {
-    color: var(--text);
-    border-color: var(--border-strong);
-  }
-
-  .filter-pill.is-active {
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn:hover { background: var(--surface-hover); color: var(--text); }
+  .seg-btn.is-active {
     background: var(--pill-active-bg);
-    border-color: var(--pill-active-bg);
     color: var(--pill-active-fg);
+  }
+
+  .syllabus-box {
+    padding: 16px;
+    border: 1.5px dashed var(--border-2d);
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .syl-head {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .syl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .syl-lvl {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .syl-col ul {
+    margin: 6px 0 0;
+    padding-left: 16px;
+    font-size: 0.77rem;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   .levels-stack {
     display: flex;
     flex-direction: column;
-    gap: 30px;
+    gap: 28px;
   }
 
-  .lvl-head {
+  .lvl-bar {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
     border-bottom: 1px solid var(--border);
   }
 
-  .lvl-head h2 {
+  .lvl-bar h2 {
     margin: 0;
-    font-size: 1.1rem;
-    font-weight: 750;
-    letter-spacing: -0.015em;
+    font-size: 1rem;
+    font-weight: 800;
     color: var(--text);
   }
 
-  .lvl-head p {
-    margin: 0;
-    font-size: 0.82rem;
+  .lvl-bar span {
+    font-size: 0.75rem;
     color: var(--text-muted);
   }
 
@@ -328,117 +368,101 @@
     gap: 14px;
   }
 
-  .lesson-card {
+  .lesson-2d {
+    text-align: left;
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px;
+    border: 1.5px solid var(--border-2d);
+    border-radius: 4px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    transition: transform 0.14s ease, border-color 0.14s ease;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--text);
+    box-shadow: 3px 3px 0 var(--shadow-2d);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
   }
 
-  .lesson-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--border-strong);
+  .lesson-2d:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--shadow-2d);
+    background: var(--bg-subtle);
   }
 
-  .lesson-card.is-done {
-    border-color: var(--border-strong);
+  .lesson-2d:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--shadow-2d);
   }
 
-  .lc-top {
+  .l2d-top {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
   }
 
-  .lc-lvl {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.69rem;
+  .l2d-idx {
+    font-size: 0.72rem;
+    color: var(--text-muted);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
   }
 
-  .lc-status {
-    font-size: 0.71rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    padding: 2px 8px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
+  .l2d-badge {
+    font-size: 0.67rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border: 1px solid var(--border-2d);
+    border-radius: 3px;
+    color: var(--text-secondary);
     background: var(--surface-2);
   }
 
-  .lc-status.done {
+  .l2d-badge.done {
     background: var(--btn-primary-bg);
     color: var(--btn-primary-fg);
     border-color: var(--btn-primary-bg);
   }
 
-  .lc-status.started {
-    color: var(--text);
-    border-color: var(--border-strong);
-  }
-
-  .lesson-card h3 {
+  .lesson-2d h3 {
     margin: 2px 0 0;
-    font-size: 1.04rem;
+    font-size: 0.98rem;
     font-weight: 750;
-    letter-spacing: -0.015em;
     color: var(--text);
   }
 
-  .lc-summary {
+  .l2d-desc {
     margin: 0;
-    font-size: 0.83rem;
-    line-height: 1.5;
+    font-size: 0.78rem;
+    line-height: 1.45;
     color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
     flex: 1;
   }
 
-  .lc-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 0.74rem;
-    color: var(--text-muted);
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-  }
-
-  .lc-meta div {
+  .l2d-foot {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 8px;
+    font-size: 0.71rem;
   }
 
-  .lc-meta strong {
+  .l2d-cx {
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .l2d-go {
+    font-weight: 700;
     color: var(--text);
-    font-weight: 600;
-  }
-
-  .lc-btn {
-    margin-top: 2px;
-    padding: 9px 14px;
-    border-radius: 8px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface-2);
-    color: var(--text);
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.14s ease;
-  }
-
-  .lc-btn:hover {
-    background: var(--btn-primary-bg);
-    color: var(--btn-primary-fg);
-    border-color: var(--btn-primary-bg);
+    flex-shrink: 0;
   }
 </style>

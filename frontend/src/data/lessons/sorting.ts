@@ -363,7 +363,7 @@ export const SORTING_LESSONS: LessonMeta[] = [
     id: 'insertion-sort',
     moduleId: 'algorithms',
     title: 'Insertion Sort',
-    level: 'intermediate',
+    level: 'basic',
     summary: 'Builds a sorted prefix one element at a time by shifting larger elements right and inserting key.',
     concept:
       'Insertion Sort treats index 0..i-1 as already sorted, lifts arr[i] as key, shifts elements greater than key one slot right, and drops key into the gap.',

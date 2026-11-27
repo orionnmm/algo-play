@@ -21,18 +21,34 @@
 
 <div class="graph-wrap">
   <svg class="graph-svg" viewBox="0 0 600 300">
+    <defs>
+      <marker id="g-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--viz-edge)" />
+      </marker>
+      <marker id="g-arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+      </marker>
+    </defs>
+
     {#each stateData.edges as edge}
       {@const a = nodeById.get(edge.from)}
       {@const b = nodeById.get(edge.to)}
       {#if a && b}
         {@const active = isActiveEdge(edge.from, edge.to)}
+        {@const dx = b.x - a.x}
+        {@const dy = b.y - a.y}
+        {@const dist = Math.hypot(dx, dy) || 1}
+        {@const pad = edge.directed ? 25 : 0}
+        {@const x2 = b.x - (dx / dist) * pad}
+        {@const y2 = b.y - (dy / dist) * pad}
         <line
           x1={a.x}
           y1={a.y}
-          x2={b.x}
-          y2={b.y}
+          x2={x2}
+          y2={y2}
           class="g-edge"
           class:is-active={active}
+          marker-end={edge.directed ? (active ? 'url(#g-arrow-active)' : 'url(#g-arrow)') : undefined}
         />
         {#if edge.weight !== undefined}
           {@const mx = (a.x + b.x) / 2}

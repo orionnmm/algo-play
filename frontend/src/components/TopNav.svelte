@@ -22,8 +22,8 @@
   );
 
   const langs: { id: LanguageId; label: string }[] = [
-    { id: 'go', label: 'Go' },
-    { id: 'java', label: 'Java' },
+    { id: 'go', label: 'GO' },
+    { id: 'java', label: 'JAVA' },
     { id: 'csharp', label: 'C#' }
   ];
 </script>
@@ -39,13 +39,13 @@
       title="AlgoPlay Home"
     >
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="11" width="3" height="6" />
-          <rect x="8.5" y="7" width="3" height="10" />
-          <rect x="14" y="3" width="3" height="14" />
+        <svg viewBox="0 0 20 20" fill="currentColor">
+          <rect x="2" y="11" width="4" height="7" />
+          <rect x="8" y="6" width="4" height="12" />
+          <rect x="14" y="2" width="4" height="16" />
         </svg>
       </span>
-      <span class="brand-name">AlgoPlay</span>
+      <span class="brand-name">algoplay</span>
     </button>
 
     {#if activeModule}
@@ -68,7 +68,7 @@
   </div>
 
   <div class="nav-right">
-    <div class="seg-control" role="group" aria-label="Preferred code language">
+    <div class="seg-2d" role="group" aria-label="Preferred code language">
       {#each langs as lang}
         <button
           class="seg-btn"
@@ -84,55 +84,47 @@
     </div>
 
     <button
-      class="icon-btn"
+      class="btn-2d-icon"
       onclick={() => void progressStore.toggleSound()}
-      title={progressStore.soundMuted ? 'Unmute sound effects' : 'Mute sound effects'}
-      aria-label={progressStore.soundMuted ? 'Unmute sound effects' : 'Mute sound effects'}
+      title={progressStore.soundMuted ? 'Unmute audio' : 'Mute audio'}
+      aria-label={progressStore.soundMuted ? 'Unmute audio' : 'Mute audio'}
     >
       {#if progressStore.soundMuted}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
           <line x1="23" y1="9" x2="17" y2="15" />
           <line x1="17" y1="9" x2="23" y2="15" />
         </svg>
       {:else}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
           <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
         </svg>
       {/if}
-      <span class="icon-lbl">{progressStore.soundMuted ? 'Muted' : 'Sound'}</span>
     </button>
 
     <button
-      class="icon-btn"
+      class="btn-2d-icon"
       onclick={() => {
         soundEngine.playClick();
         void progressStore.toggleTheme();
       }}
-      title={progressStore.theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
-      aria-label={progressStore.theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
+      title={progressStore.theme === 'dark' ? 'Light theme' : 'Dark theme'}
+      aria-label={progressStore.theme === 'dark' ? 'Light theme' : 'Dark theme'}
     >
       {#if progressStore.theme === 'dark'}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2" /><path d="M12 20v2" />
-          <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
-          <path d="M2 12h2" /><path d="M20 12h2" />
-          <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
         </svg>
       {:else}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
         </svg>
       {/if}
-      <span class="icon-lbl">{progressStore.theme === 'dark' ? 'Light' : 'Dark'}</span>
     </button>
 
-    <div class="progress-badge tabular-nums" title="Saved learning progress">
-      <span>{completedCount}/{totalCount} Done</span>
-    </div>
+    <div class="stat-2d tabular-nums">{completedCount}/{totalCount}</div>
   </div>
 </header>
 
@@ -141,15 +133,14 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    height: 52px;
+    height: 50px;
     padding: 0 20px 0 86px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     background: var(--nav-bg);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1.5px solid var(--border);
     --wails-draggable: drag;
   }
 
@@ -162,21 +153,21 @@
   }
 
   button,
-  .seg-control,
-  .progress-badge {
+  .seg-2d,
+  .stat-2d {
     --wails-draggable: no-drag;
   }
 
   .brand-btn {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     background: none;
     border: none;
     color: var(--text);
     cursor: pointer;
     padding: 4px 6px;
-    border-radius: 7px;
+    border-radius: 3px;
   }
 
   .brand-btn:hover {
@@ -184,24 +175,25 @@
   }
 
   .brand-mark {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
     background: var(--btn-primary-bg);
     color: var(--btn-primary-fg);
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    padding: 3px;
   }
 
   .brand-mark svg {
-    width: 15px;
-    height: 15px;
+    width: 100%;
+    height: 100%;
   }
 
   .brand-name {
-    font-weight: 750;
-    font-size: 0.94rem;
+    font-weight: 800;
+    font-size: 0.92rem;
     letter-spacing: -0.02em;
   }
 
@@ -214,11 +206,11 @@
     background: none;
     border: none;
     color: var(--text-secondary);
-    font-size: 0.84rem;
-    font-weight: 500;
+    font-size: 0.8rem;
+    font-weight: 600;
     cursor: pointer;
-    padding: 4px 7px;
-    border-radius: 6px;
+    padding: 3px 6px;
+    border-radius: 3px;
     white-space: nowrap;
   }
 
@@ -229,83 +221,80 @@
 
   .crumb-current {
     color: var(--text);
-    font-size: 0.84rem;
-    font-weight: 600;
+    font-size: 0.8rem;
+    font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .seg-control {
+  .seg-2d {
     display: inline-flex;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 2px;
-    gap: 2px;
+    border: 1.5px solid var(--border-2d);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--surface);
   }
 
   .seg-btn {
     background: transparent;
     border: none;
+    border-right: 1px solid var(--border);
     color: var(--text-secondary);
-    font-size: 0.74rem;
-    font-weight: 600;
-    padding: 4px 9px;
-    border-radius: 6px;
+    font-size: 0.71rem;
+    font-weight: 700;
+    padding: 5px 10px;
     cursor: pointer;
-    transition: all 0.14s ease;
   }
-
+  .seg-btn:last-child {
+    border-right: none;
+  }
   .seg-btn:hover {
+    background: var(--surface-hover);
     color: var(--text);
   }
-
   .seg-btn.is-active {
     background: var(--pill-active-bg);
     color: var(--pill-active-fg);
   }
 
-  .icon-btn {
+  .btn-2d-icon {
+    width: 30px;
+    height: 28px;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
     background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-secondary);
-    padding: 5px 10px;
-    border-radius: 8px;
-    font-size: 0.74rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.14s ease;
-  }
-
-  .icon-btn:hover {
-    background: var(--surface-hover);
+    border: 1.5px solid var(--border-2d);
+    border-radius: 4px;
     color: var(--text);
-    border-color: var(--border-strong);
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--shadow-btn);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
   }
 
-  .icon-btn svg {
+  .btn-2d-icon:hover {
+    background: var(--surface-hover);
+  }
+
+  .btn-2d-icon:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--shadow-btn);
+  }
+
+  .btn-2d-icon svg {
     width: 14px;
     height: 14px;
   }
 
-  .progress-badge {
-    font-size: 0.74rem;
-    font-weight: 600;
+  .stat-2d {
+    font-size: 0.73rem;
+    font-weight: 700;
     color: var(--text);
     background: var(--surface-2);
-    border: 1px solid var(--border);
-    padding: 5px 10px;
-    border-radius: 8px;
+    border: 1.5px solid var(--border-2d);
+    padding: 4px 9px;
+    border-radius: 4px;
     white-space: nowrap;
-  }
-
-  @media (max-width: 820px) {
-    .icon-lbl {
-      display: none;
-    }
   }
 </style>

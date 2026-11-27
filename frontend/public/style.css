@@ -1,43 +1,50 @@
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #000000;
-  --bg-subtle: #09090b;
-  --surface: #0d0d0f;
-  --surface-2: #141417;
-  --surface-hover: #1d1d21;
-  --nav-bg: rgba(0, 0, 0, 0.88);
-  --border: #242429;
-  --border-strong: #3f3f46;
+  --bg: #050506;
+  --bg-subtle: #0c0c0e;
+  --surface: #0f0f12;
+  --surface-2: #18181c;
+  --surface-hover: #222228;
+  --nav-bg: rgba(5, 5, 6, 0.92);
+
+  --border: #2c2c34;
+  --border-2d: #52525e;
+  --border-strong: #fafafa;
+  --shadow-2d: #34343e;
+  --shadow-btn: #52525e;
+
   --text: #fafafa;
   --text-secondary: #a1a1aa;
   --text-muted: #71717a;
+
   --btn-primary-bg: #fafafa;
-  --btn-primary-fg: #09090b;
-  --btn-secondary-bg: #141417;
+  --btn-primary-fg: #050506;
+  --btn-secondary-bg: #0f0f12;
   --btn-secondary-fg: #fafafa;
   --pill-active-bg: #fafafa;
-  --pill-active-fg: #09090b;
+  --pill-active-fg: #050506;
 
-  --code-bg: #070708;
-  --code-line-active: rgba(255, 255, 255, 0.08);
-  --code-line-hover: rgba(255, 255, 255, 0.04);
-  --code-line-border: #fafafa;
+  /* Rich syntax colors on deep black editor */
+  --code-bg: #08080a;
+  --code-line-active: rgba(250, 204, 21, 0.13);
+  --code-line-hover: rgba(255, 255, 255, 0.045);
+  --code-line-border: #facc15;
   --code-num: #52525b;
 
-  --tok-kw: #d4d4d8;
-  --tok-type: #a1a1aa;
-  --tok-fn: #ffffff;
-  --tok-string: #86efac;
-  --tok-number: #fcd34d;
-  --tok-comment: #52525b;
-  --tok-op: #71717a;
+  --tok-kw: #ff7b72;
+  --tok-type: #79c0ff;
+  --tok-fn: #d2a8ff;
+  --tok-string: #7ee787;
+  --tok-number: #ffa657;
+  --tok-comment: #6e7681;
+  --tok-op: #9ca3af;
 
-  --viz-stage-bg: #070709;
-  --viz-node-bg: #18181b;
+  --viz-stage-bg: #08080a;
+  --viz-node-bg: #16161a;
   --viz-node-border: #3f3f46;
   --viz-node-text: #fafafa;
-  --viz-edge: #3f3f46;
+  --viz-edge: #52525b;
   --viz-label: #a1a1aa;
   --viz-strip-bg: #111114;
 }
@@ -45,16 +52,22 @@
 :root[data-theme='light'] {
   color-scheme: light;
   --bg: #ffffff;
-  --bg-subtle: #f8f8f9;
+  --bg-subtle: #f6f6f7;
   --surface: #ffffff;
-  --surface-2: #f4f4f5;
-  --surface-hover: #ebebee;
-  --nav-bg: rgba(255, 255, 255, 0.9);
-  --border: #e4e4e7;
-  --border-strong: #a1a1aa;
+  --surface-2: #f1f1f3;
+  --surface-hover: #e7e7eb;
+  --nav-bg: rgba(255, 255, 255, 0.94);
+
+  --border: #d4d4d8;
+  --border-2d: #18181b;
+  --border-strong: #09090b;
+  --shadow-2d: #18181b;
+  --shadow-btn: #18181b;
+
   --text: #09090b;
-  --text-secondary: #52525b;
+  --text-secondary: #3f3f46;
   --text-muted: #71717a;
+
   --btn-primary-bg: #09090b;
   --btn-primary-fg: #ffffff;
   --btn-secondary-bg: #ffffff;
@@ -62,31 +75,34 @@
   --pill-active-bg: #09090b;
   --pill-active-fg: #ffffff;
 
-  --code-bg: #fafafa;
-  --code-line-active: rgba(9, 9, 11, 0.06);
-  --code-line-hover: rgba(9, 9, 11, 0.035);
-  --code-line-border: #09090b;
+  /* Crisp GitHub-style syntax colors on clean light editor */
+  --code-bg: #f8f8fa;
+  --code-line-active: rgba(245, 158, 11, 0.16);
+  --code-line-hover: rgba(9, 9, 11, 0.04);
+  --code-line-border: #d97706;
   --code-num: #a1a1aa;
 
-  --tok-kw: #09090b;
-  --tok-type: #52525b;
-  --tok-fn: #18181b;
-  --tok-string: #15803d;
-  --tok-number: #b45309;
-  --tok-comment: #a1a1aa;
-  --tok-op: #71717a;
+  --tok-kw: #cf222e;
+  --tok-type: #0550ae;
+  --tok-fn: #8250df;
+  --tok-string: #116329;
+  --tok-number: #953800;
+  --tok-comment: #6e7781;
+  --tok-op: #57606a;
 
   --viz-stage-bg: #fafafa;
   --viz-node-bg: #ffffff;
-  --viz-node-border: #d4d4d8;
+  --viz-node-border: #18181b;
   --viz-node-text: #09090b;
-  --viz-edge: #d4d4d8;
+  --viz-edge: #a1a1aa;
   --viz-label: #52525b;
-  --viz-strip-bg: #f4f4f5;
+  --viz-strip-bg: #f1f1f3;
 }
 
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "SF Mono", ui-monospace, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-mono);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -103,13 +119,13 @@ body {
   background: var(--bg);
   color: var(--text);
   overflow-x: hidden;
-  transition: background-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 button,
 input,
 select {
-  font-family: inherit;
+  font-family: var(--font-mono);
 }
 
 .tabular-nums {
@@ -126,8 +142,8 @@ select {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 999px;
+  background: var(--border-2d);
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {

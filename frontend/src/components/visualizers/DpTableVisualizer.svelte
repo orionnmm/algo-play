@@ -5,14 +5,25 @@
 </script>
 
 <div class="dp-wrap">
-  <div class="dp-coins">
-    <span class="dp-lbl">Available coins:</span>
-    {#each stateData.coins as coin}
-      <span class="coin-chip" class:is-active={stateData.currentCoin === coin}>
-        {coin}
-      </span>
-    {/each}
-  </div>
+  {#if stateData.coins && stateData.coins.length > 0}
+    <div class="dp-coins">
+      <span class="dp-lbl">Coins:</span>
+      {#each stateData.coins as coin}
+        <span class="coin-chip" class:is-active={stateData.currentCoin === coin}>
+          {coin}
+        </span>
+      {/each}
+    </div>
+  {:else if stateData.sourceValues && stateData.sourceValues.length > 0}
+    <div class="dp-coins">
+      <span class="dp-lbl">{stateData.sourceLabel ?? 'Input'}:</span>
+      {#each stateData.sourceValues as val, idx}
+        <span class="coin-chip" class:is-active={stateData.currentAmount === idx}>
+          <small>[{idx}]</small> {val}
+        </span>
+      {/each}
+    </div>
+  {/if}
 
   <div class="dp-grid">
     {#each stateData.dp as val, idx}

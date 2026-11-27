@@ -3,6 +3,7 @@ import { SORTING_LESSONS } from './sorting';
 import { SEARCHING_AND_ADVANCED_ALGO_LESSONS } from './searchingAndGraphAlgo';
 import { LINEAR_DSA_LESSONS } from './linearDsa';
 import { NONLINEAR_DSA_LESSONS } from './nonlinearDsa';
+import { NEW_LESSONS } from './newLessons';
 
 const LEVEL_ORDER: Record<DifficultyLevel, number> = {
   basic: 0,
@@ -14,7 +15,8 @@ export const ALL_LESSONS: LessonMeta[] = [
   ...SORTING_LESSONS,
   ...SEARCHING_AND_ADVANCED_ALGO_LESSONS,
   ...LINEAR_DSA_LESSONS,
-  ...NONLINEAR_DSA_LESSONS
+  ...NONLINEAR_DSA_LESSONS,
+  ...NEW_LESSONS
 ].sort((a, b) => {
   if (a.moduleId !== b.moduleId) return a.moduleId.localeCompare(b.moduleId);
   return LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level];

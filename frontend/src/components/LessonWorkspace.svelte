@@ -39,6 +39,8 @@
   let hashValText = $state('2016');
   let dpAmountText = $state('11');
   let dpCoinsText = $state('1, 3, 4');
+  let parensText = $state('({[]})');
+  let singleNumText = $state('7');
 
   let codeContainerEl = $state<HTMLElement | null>(null);
   let playTimer: ReturnType<typeof setInterval> | null = null;
@@ -57,18 +59,12 @@
   }
 
   function syncFormFromInput(inp: Record<string, unknown>) {
-    if (Array.isArray(inp.values)) {
-      arrayText = (inp.values as number[]).join(', ');
-    }
-    if (inp.target !== undefined) {
-      targetText = String(inp.target);
-    }
-    if (inp.amount !== undefined) {
-      dpAmountText = String(inp.amount);
-    }
-    if (Array.isArray(inp.coins)) {
-      dpCoinsText = (inp.coins as number[]).join(', ');
-    }
+    if (Array.isArray(inp.values)) arrayText = (inp.values as number[]).join(', ');
+    if (inp.target !== undefined) targetText = String(inp.target);
+    if (inp.amount !== undefined) dpAmountText = String(inp.amount);
+    if (Array.isArray(inp.coins)) dpCoinsText = (inp.coins as number[]).join(', ');
+    if (typeof inp.expr === 'string') parensText = inp.expr;
+    if (inp.n !== undefined) singleNumText = String(inp.n);
   }
 
   $effect(() => {
@@ -109,38 +105,27 @@
     void tick().then(() => {
       if (!codeContainerEl) return;
       const el = codeContainerEl.querySelector(`[data-line="${ln}"]`) as HTMLElement | null;
-      if (el) {
-        el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }
+      if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
   });
 
-  onDestroy(() => {
-    stopPlayback();
-  });
+  onDestroy(() => stopPlayback());
 
   function goToStep(nextIdx: number, playAudio = true) {
     const clamped = Math.min(Math.max(0, nextIdx), trace.length - 1);
     stepIndex = clamped;
-    if (playAudio) {
-      soundEngine.playStepForTrace(trace[clamped]);
-    }
+    if (playAudio) soundEngine.playStepForTrace(trace[clamped]);
     void progressStore.recordLessonVisit(moduleMeta.id, lesson.id, clamped, clamped + 1);
   }
 
   function stepForward() {
-    if (safeIndex < trace.length - 1) {
-      goToStep(safeIndex + 1, true);
-    } else {
-      stopPlayback();
-    }
+    if (safeIndex < trace.length - 1) goToStep(safeIndex + 1, true);
+    else stopPlayback();
   }
 
   function stepBack() {
     stopPlayback();
-    if (safeIndex > 0) {
-      goToStep(safeIndex - 1, true);
-    }
+    if (safeIndex > 0) goToStep(safeIndex - 1, true);
   }
 
   function resetSteps() {
@@ -155,17 +140,12 @@
       soundEngine.playClick();
       return;
     }
-    if (safeIndex >= trace.length - 1) {
-      stepIndex = 0;
-    }
+    if (safeIndex >= trace.length - 1) stepIndex = 0;
     playing = true;
     soundEngine.playStepForTrace(trace[stepIndex]);
     playTimer = setInterval(() => {
-      if (stepIndex < trace.length - 1) {
-        goToStep(stepIndex + 1, true);
-      } else {
-        stopPlayback();
-      }
+      if (stepIndex < trace.length - 1) goToStep(stepIndex + 1, true);
+      else stopPlayback();
     }, speedMs);
   }
 
@@ -194,7 +174,7 @@
       .map((s) => Number(s.trim()))
       .filter((n) => Number.isFinite(n))
       .slice(0, 10);
-    if (nums.length < 3) return;
+    if (nums.length < 2) return;
     const next: Record<string, unknown> = { ...currentInput, values: nums };
     if (lesson.inputConfig.type === 'array-target') {
       const t = Number(targetText);
@@ -207,11 +187,10 @@
   function randomizeArray() {
     stopPlayback();
     soundEngine.playClick();
-    const len = 7;
-    const vals = Array.from({ length: len }, () => Math.floor(Math.random() * 48) + 6);
+    const vals = Array.from({ length: 7 }, () => Math.floor(Math.random() * 48) + 6);
     if (lesson.inputConfig.type === 'array-target') {
-      vals.sort((a, b) => a - b);
-      const pickTarget = Math.random() > 0.25 ? vals[Math.floor(Math.random() * vals.length)] : vals[0] + vals[vals.length - 1];
+      if (lesson.id === 'binary-search' || lesson.id === 'array-two-pointers') vals.sort((a, b) => a - b);
+      const pickTarget = lesson.id === 'sliding-window' ? 3 : vals[Math.floor(Math.random() * vals.length)];
       currentInput = { values: vals, target: pickTarget };
     } else {
       currentInput = { values: vals };
@@ -254,6 +233,28 @@
     goToStep(0, false);
   }
 
+  function applyParens() {
+    stopPlayback();
+    soundEngine.playClick();
+    currentInput = { expr: parensText || '({[]})' };
+    goToStep(0, false);
+  }
+
+  function applySingleNum() {
+    stopPlayback();
+    soundEngine.playClick();
+    currentInput = { n: Math.min(10, Math.max(3, Math.round(Number(singleNumText) || 7))) };
+    syncFormFromInput(currentInput);
+    goToStep(0, false);
+  }
+
+  function switchTreeOrder(order: string) {
+    stopPlayback();
+    soundEngine.playClick();
+    currentInput = { order };
+    goToStep(0, false);
+  }
+
   function switchGraphMode(mode: 'bfs' | 'dfs') {
     stopPlayback();
     soundEngine.playClick();
@@ -269,17 +270,17 @@
   }
 
   const langs: { id: LanguageId; label: string }[] = [
-    { id: 'go', label: 'Go' },
-    { id: 'java', label: 'Java' },
+    { id: 'go', label: 'GO' },
+    { id: 'java', label: 'JAVA' },
     { id: 'csharp', label: 'C#' }
   ];
 </script>
 
 <main class="workspace">
-  <section class="ws-header">
-    <div class="ws-title-group">
+  <header class="ws-bar">
+    <div class="ws-left">
       <button
-        class="ws-back"
+        class="btn-2d"
         onclick={() => {
           soundEngine.playClick();
           onBackModule(moduleMeta.id);
@@ -287,173 +288,130 @@
       >
         ← {moduleMeta.title}
       </button>
-      <div class="ws-title-row">
+      <div class="ws-title">
         <h1>{lesson.title}</h1>
-        <span class="lvl-pill">{lesson.level}</span>
+        <span class="badge-2d">{lesson.level.toUpperCase()}</span>
+        <span class="cx-tag">{lesson.timeComplexity} · {lesson.spaceComplexity}</span>
       </div>
-      <p class="ws-concept">{lesson.concept}</p>
     </div>
 
-    <div class="ws-meta-actions">
-      <div class="complexity-chips">
-        <span class="c-chip">Time <strong>{lesson.timeComplexity}</strong></span>
-        <span class="c-chip">Space <strong>{lesson.spaceComplexity}</strong></span>
-      </div>
+    <div class="ws-right">
+      <button
+        class="btn-2d"
+        class:primary={completed}
+        onclick={() => progressStore.setLessonCompleted(moduleMeta.id, lesson.id, !completed)}
+      >
+        {completed ? '✓ DONE' : 'MARK DONE'}
+      </button>
 
-      <div class="action-buttons">
+      <div class="prev-next">
         <button
-          class="complete-btn"
-          class:is-done={completed}
-          onclick={() => progressStore.setLessonCompleted(moduleMeta.id, lesson.id, !completed)}
+          class="btn-2d"
+          disabled={!navNeighbors.prev}
+          onclick={() => {
+            soundEngine.playClick();
+            if (navNeighbors.prev) onOpenLesson(moduleMeta.id, navNeighbors.prev.id);
+          }}
         >
-          {completed ? '✓ Completed' : 'Mark Completed'}
+          ←
         </button>
-
-        <div class="prev-next">
-          <button
-            class="nav-step-btn"
-            disabled={!navNeighbors.prev}
-            onclick={() => {
-              soundEngine.playClick();
-              if (navNeighbors.prev) onOpenLesson(moduleMeta.id, navNeighbors.prev.id);
-            }}
-            title={navNeighbors.prev?.title ?? 'No previous lesson'}
-          >
-            ← Prev
-          </button>
-          <button
-            class="nav-step-btn"
-            disabled={!navNeighbors.next}
-            onclick={() => {
-              soundEngine.playClick();
-              if (navNeighbors.next) onOpenLesson(moduleMeta.id, navNeighbors.next.id);
-            }}
-            title={navNeighbors.next?.title ?? 'No next lesson'}
-          >
-            Next →
-          </button>
-        </div>
+        <button
+          class="btn-2d"
+          disabled={!navNeighbors.next}
+          onclick={() => {
+            soundEngine.playClick();
+            if (navNeighbors.next) onOpenLesson(moduleMeta.id, navNeighbors.next.id);
+          }}
+        >
+          →
+        </button>
       </div>
     </div>
-  </section>
+  </header>
 
   <section class="studio-grid">
-    <!-- Left Column: Visualizer Chart + Controls + Step Effect -->
-    <div class="viz-pane">
-      <div class="input-bar">
-        <div class="ib-title">
-          <strong>{lesson.inputConfig.label}</strong>
-          <span>{lesson.inputConfig.hint}</span>
-        </div>
+    <!-- Left Column: Visualizer Chart + Controls -->
+    <div class="panel-2d viz-pane">
+      <div class="input-strip">
+        <span class="strip-lbl">{lesson.inputConfig.label}</span>
 
         <div class="ib-controls">
           {#if lesson.inputConfig.type === 'array' || lesson.inputConfig.type === 'array-target'}
-            <input
-              class="ib-input"
-              type="text"
-              bind:value={arrayText}
-              aria-label="Array values"
-              placeholder="e.g. 24, 12, 40, 8"
-            />
+            <input class="in-2d" type="text" bind:value={arrayText} aria-label="Array values" />
             {#if lesson.inputConfig.type === 'array-target'}
-              <label class="target-lbl">
-                Target
-                <input class="ib-input small" type="number" bind:value={targetText} />
-              </label>
+              <input class="in-2d small" type="number" bind:value={targetText} aria-label="Target" />
             {/if}
-            <button class="ib-btn primary" onclick={applyArrayInput}>Apply</button>
-            <button class="ib-btn" onclick={randomizeArray}>Randomize</button>
+            <button class="btn-2d primary" onclick={applyArrayInput}>Apply</button>
+            <button class="btn-2d" onclick={randomizeArray}>Random</button>
           {:else if lesson.inputConfig.type === 'stack-ops'}
-            <input class="ib-input small" type="number" bind:value={opNumberText} />
-            <button class="ib-btn primary" onclick={() => appendOperation({ op: 'push', value: Number(opNumberText) || 0 })}>Push</button>
-            <button class="ib-btn" onclick={() => appendOperation({ op: 'pop' })}>Pop</button>
-            <button class="ib-btn" onclick={() => appendOperation({ op: 'peek' })}>Peek</button>
-            <button class="ib-btn ghost" onclick={resetDefaultInput}>Reset</button>
+            <input class="in-2d small" type="number" bind:value={opNumberText} />
+            <button class="btn-2d primary" onclick={() => appendOperation({ op: 'push', value: Number(opNumberText) || 0 })}>Push</button>
+            <button class="btn-2d" onclick={() => appendOperation({ op: 'pop' })}>Pop</button>
+            <button class="btn-2d" onclick={() => appendOperation({ op: 'peek' })}>Peek</button>
+            <button class="btn-2d" onclick={resetDefaultInput}>Reset</button>
           {:else if lesson.inputConfig.type === 'queue-ops'}
-            <input class="ib-input small" type="number" bind:value={opNumberText} />
-            <button class="ib-btn primary" onclick={() => appendOperation({ op: 'enqueue', value: Number(opNumberText) || 0 })}>Enqueue</button>
-            <button class="ib-btn" onclick={() => appendOperation({ op: 'dequeue' })}>Dequeue</button>
-            <button class="ib-btn" onclick={() => appendOperation({ op: 'peek' })}>Peek</button>
-            <button class="ib-btn ghost" onclick={resetDefaultInput}>Reset</button>
+            <input class="in-2d small" type="number" bind:value={opNumberText} />
+            <button class="btn-2d primary" onclick={() => appendOperation({ op: 'enqueue', value: Number(opNumberText) || 0 })}>Enqueue</button>
+            <button class="btn-2d" onclick={() => appendOperation({ op: 'dequeue' })}>Dequeue</button>
+            <button class="btn-2d" onclick={() => appendOperation({ op: 'peek' })}>Peek</button>
+            <button class="btn-2d" onclick={resetDefaultInput}>Reset</button>
           {:else if lesson.inputConfig.type === 'linked-list-ops'}
-            <input class="ib-input small" type="number" bind:value={opNumberText} />
-            <button class="ib-btn primary" onclick={() => appendOperation({ op: 'append', value: Number(opNumberText) || 0 })}>Append</button>
-            <button class="ib-btn" onclick={() => appendOperation({ op: 'prepend', value: Number(opNumberText) || 0 })}>Prepend</button>
-            <button class="ib-btn" onclick={() => appendOperation({ op: 'delete', value: Number(opNumberText) || 0 })}>Delete</button>
-            <button class="ib-btn ghost" onclick={resetDefaultInput}>Reset</button>
+            <input class="in-2d small" type="number" bind:value={opNumberText} />
+            <button class="btn-2d primary" onclick={() => appendOperation({ op: 'append', value: Number(opNumberText) || 0 })}>Append</button>
+            <button class="btn-2d" onclick={() => appendOperation({ op: 'prepend', value: Number(opNumberText) || 0 })}>Prepend</button>
+            <button class="btn-2d" onclick={() => appendOperation({ op: 'delete', value: Number(opNumberText) || 0 })}>Delete</button>
+            <button class="btn-2d" onclick={resetDefaultInput}>Reset</button>
           {:else if lesson.inputConfig.type === 'bst-ops'}
-            <input class="ib-input small" type="number" bind:value={opNumberText} />
-            <button class="ib-btn primary" onclick={() => appendOperation({ op: 'insert', value: Number(opNumberText) || 0 })}>Insert</button>
-            <button class="ib-btn" onclick={() => appendOperation({ op: 'search', value: Number(opNumberText) || 0 })}>Search</button>
-            <button class="ib-btn ghost" onclick={resetDefaultInput}>Reset</button>
+            <input class="in-2d small" type="number" bind:value={opNumberText} />
+            <button class="btn-2d primary" onclick={() => appendOperation({ op: 'insert', value: Number(opNumberText) || 0 })}>Insert</button>
+            <button class="btn-2d" onclick={() => appendOperation({ op: 'search', value: Number(opNumberText) || 0 })}>Search</button>
+            <button class="btn-2d" onclick={resetDefaultInput}>Reset</button>
           {:else if lesson.inputConfig.type === 'hash-ops'}
-            <input class="ib-input small-text" type="text" bind:value={hashKeyText} placeholder="key" />
-            <input class="ib-input small" type="number" bind:value={hashValText} placeholder="val" />
-            <button class="ib-btn primary" onclick={() => appendOperation({ op: 'put', key: hashKeyText || 'key', value: Number(hashValText) || 1 })}>Put</button>
-            <button class="ib-btn" onclick={() => appendOperation({ op: 'get', key: hashKeyText || 'key' })}>Get</button>
-            <button class="ib-btn ghost" onclick={resetDefaultInput}>Reset</button>
+            <input class="in-2d small-text" type="text" bind:value={hashKeyText} placeholder="key" />
+            <input class="in-2d small" type="number" bind:value={hashValText} placeholder="val" />
+            <button class="btn-2d primary" onclick={() => appendOperation({ op: 'put', key: hashKeyText || 'key', value: Number(hashValText) || 1 })}>Put</button>
+            <button class="btn-2d" onclick={() => appendOperation({ op: 'get', key: hashKeyText || 'key' })}>Get</button>
+            <button class="btn-2d" onclick={resetDefaultInput}>Reset</button>
           {:else if lesson.inputConfig.type === 'heap-ops'}
-            <input class="ib-input small" type="number" bind:value={opNumberText} />
-            <button class="ib-btn primary" onclick={() => appendOperation({ op: 'insert', value: Number(opNumberText) || 0 })}>Insert</button>
-            <button class="ib-btn" onclick={() => appendOperation({ op: 'extractMin' })}>ExtractMin</button>
-            <button class="ib-btn ghost" onclick={resetDefaultInput}>Reset</button>
+            <input class="in-2d small" type="number" bind:value={opNumberText} />
+            <button class="btn-2d primary" onclick={() => appendOperation({ op: 'insert', value: Number(opNumberText) || 0 })}>Insert</button>
+            <button class="btn-2d" onclick={() => appendOperation({ op: 'extractMin' })}>ExtractMin</button>
+            <button class="btn-2d" onclick={resetDefaultInput}>Reset</button>
           {:else if lesson.inputConfig.type === 'graph-traversal'}
-            <button
-              class="ib-btn"
-              class:primary={currentInput.mode !== 'dfs'}
-              onclick={() => switchGraphMode('bfs')}
-            >
-              BFS (Queue)
-            </button>
-            <button
-              class="ib-btn"
-              class:primary={currentInput.mode === 'dfs'}
-              onclick={() => switchGraphMode('dfs')}
-            >
-              DFS (Stack)
-            </button>
-            <span class="start-lbl">Start:</span>
+            <button class="btn-2d" class:primary={currentInput.mode !== 'dfs'} onclick={() => switchGraphMode('bfs')}>BFS</button>
+            <button class="btn-2d" class:primary={currentInput.mode === 'dfs'} onclick={() => switchGraphMode('dfs')}>DFS</button>
             {#each ['A', 'B', 'C', 'D', 'E', 'F'] as nodeId}
-              <button
-                class="node-pick"
-                class:is-active={(currentInput.start ?? 'A') === nodeId}
-                onclick={() => switchGraphStart(nodeId)}
-              >
-                {nodeId}
-              </button>
+              <button class="btn-2d mini" class:primary={(currentInput.start ?? 'A') === nodeId} onclick={() => switchGraphStart(nodeId)}>{nodeId}</button>
             {/each}
           {:else if lesson.inputConfig.type === 'dijkstra'}
-            <span class="start-lbl">Source:</span>
             {#each ['A', 'B', 'C', 'D', 'E', 'F'] as nodeId}
-              <button
-                class="node-pick"
-                class:is-active={(currentInput.start ?? 'A') === nodeId}
-                onclick={() => switchGraphStart(nodeId)}
-              >
-                {nodeId}
-              </button>
+              <button class="btn-2d mini" class:primary={(currentInput.start ?? 'A') === nodeId} onclick={() => switchGraphStart(nodeId)}>{nodeId}</button>
             {/each}
           {:else if lesson.inputConfig.type === 'dp-coins'}
-            <label class="target-lbl">
-              Amount
-              <input class="ib-input small" type="number" min="4" max="14" bind:value={dpAmountText} />
-            </label>
-            <label class="target-lbl">
-              Coins
-              <input class="ib-input small-text" type="text" bind:value={dpCoinsText} />
-            </label>
-            <button class="ib-btn primary" onclick={applyDpInput}>Compute</button>
-            <button class="ib-btn ghost" onclick={resetDefaultInput}>Reset</button>
+            <input class="in-2d small" type="number" min="4" max="14" bind:value={dpAmountText} />
+            <input class="in-2d small-text" type="text" bind:value={dpCoinsText} />
+            <button class="btn-2d primary" onclick={applyDpInput}>Compute</button>
+            <button class="btn-2d" onclick={resetDefaultInput}>Reset</button>
+          {:else if lesson.inputConfig.type === 'parens-input'}
+            <input class="in-2d" type="text" bind:value={parensText} placeholder="({[]})" />
+            <button class="btn-2d primary" onclick={applyParens}>Run</button>
+            <button class="btn-2d" onclick={resetDefaultInput}>Reset</button>
+          {:else if lesson.inputConfig.type === 'tree-traversal'}
+            {#each ['inorder', 'preorder', 'postorder', 'level'] as ord}
+              <button class="btn-2d" class:primary={(currentInput.order ?? 'inorder') === ord} onclick={() => switchTreeOrder(ord)}>{ord}</button>
+            {/each}
+          {:else if lesson.inputConfig.type === 'single-number'}
+            <input class="in-2d small" type="number" min="3" max="10" bind:value={singleNumText} />
+            <button class="btn-2d primary" onclick={applySingleNum}>Compute</button>
+          {:else}
+            <button class="btn-2d" onclick={resetDefaultInput}>Reset</button>
           {/if}
         </div>
       </div>
 
       <div class="viz-stage">
         {#if currentStep?.arrayState}
-          <ArrayBarVisualizer
-            stateData={currentStep.arrayState}
-            kind={lesson.visualizerKind === 'search' ? 'search' : 'array'}
-          />
+          <ArrayBarVisualizer stateData={currentStep.arrayState} kind={lesson.visualizerKind === 'search' ? 'search' : 'array'} />
         {:else if currentStep?.stackQueueState}
           <StackQueueVisualizer stateData={currentStep.stackQueueState} />
         {:else if currentStep?.linkedListState}
@@ -469,18 +427,24 @@
         {/if}
       </div>
 
-      <div class="playback-bar">
-        <div class="pb-buttons">
-          <button class="pb-btn" onclick={resetSteps} title="Reset to step 1">⏮ Reset</button>
-          <button class="pb-btn" onclick={stepBack} disabled={safeIndex === 0}>◀ Back</button>
-          <button class="pb-btn play-btn" onclick={togglePlay}>
-            {playing ? '⏸ Pause' : '▶ Play'}
-          </button>
-          <button class="pb-btn" onclick={stepForward} disabled={safeIndex >= trace.length - 1}>Next ▶</button>
+      <div class="playback-strip">
+        <div class="pb-row">
+          <div class="pb-btns">
+            <button class="btn-2d" onclick={resetSteps}>⏮</button>
+            <button class="btn-2d" onclick={stepBack} disabled={safeIndex === 0}>◀</button>
+            <button class="btn-2d primary play-w" onclick={togglePlay}>{playing ? '⏸ PAUSE' : '▶ PLAY'}</button>
+            <button class="btn-2d" onclick={stepForward} disabled={safeIndex >= trace.length - 1}>▶</button>
+          </div>
+
+          <div class="seg-2d">
+            {#each [{ label: '0.5x', ms: 1300 }, { label: '1x', ms: 750 }, { label: '2x', ms: 380 }, { label: '3x', ms: 200 }] as sp}
+              <button class="seg-btn" class:is-active={speedMs === sp.ms} onclick={() => changeSpeed(sp.ms)}>{sp.label}</button>
+            {/each}
+          </div>
         </div>
 
-        <div class="pb-scrubber">
-          <span class="step-counter tabular-nums">Step <strong>{safeIndex + 1}</strong> / {trace.length}</span>
+        <div class="scrubber-row">
+          <span class="step-num tabular-nums">{safeIndex + 1}/{trace.length}</span>
           <input
             type="range"
             min="0"
@@ -492,35 +456,20 @@
             }}
             aria-label="Execution step scrubber"
           />
-          <div class="speed-group">
-            {#each [{ label: '0.5x', ms: 1300 }, { label: '1x', ms: 750 }, { label: '2x', ms: 380 }, { label: '3x', ms: 200 }] as sp}
-              <button
-                class="speed-pill"
-                class:is-active={speedMs === sp.ms}
-                onclick={() => changeSpeed(sp.ms)}
-              >
-                {sp.label}
-              </button>
-            {/each}
-          </div>
         </div>
       </div>
 
       {#if currentStep}
-        <div class="effect-card">
-          <div class="ec-head">
-            <span class="ec-phase">{currentStep.title}</span>
-            <span class="ec-line-badge tabular-nums">
-              {lang === 'csharp' ? 'C#' : lang.toUpperCase()} · Line {activeLine}
-            </span>
+        <div class="effect-box">
+          <div class="ef-top">
+            <span class="ef-title">{currentStep.title}</span>
+            <span class="ef-line tabular-nums">{lang === 'csharp' ? 'C#' : lang.toUpperCase()}:L{activeLine}</span>
           </div>
-          <p class="ec-text">{currentStep.explanation}</p>
-
+          <p class="ef-desc">{currentStep.explanation}</p>
           {#if currentStep.variables && Object.keys(currentStep.variables).length > 0}
             <div class="vars-row">
-              <span class="vars-lbl">Vars</span>
               {#each Object.entries(currentStep.variables) as [k, v]}
-                <span class="var-chip"><code>{k}</code> = <strong>{v}</strong></span>
+                <span class="var-chip">{k}=<strong>{v}</strong></span>
               {/each}
             </div>
           {/if}
@@ -528,17 +477,14 @@
       {/if}
     </div>
 
-    <!-- Right Column: Multi-Language Source Code -->
-    <div class="code-pane">
-      <div class="code-header">
-        <div class="ch-left">
-          <span class="ch-title">Sample Source Code</span>
-          <span class="ch-hint">Click any line with ×N to jump to its chart effect</span>
-        </div>
-        <div class="code-lang-tabs" role="tablist">
+    <!-- Right Column: Syntax-Highlighted Multi-Language Code -->
+    <div class="panel-2d code-pane">
+      <div class="code-head">
+        <span class="ch-title">SOURCE</span>
+        <div class="seg-2d" role="tablist">
           {#each langs as l}
             <button
-              class="cl-tab"
+              class="seg-btn"
               class:is-active={lang === l.id}
               onclick={() => {
                 soundEngine.playClick();
@@ -566,28 +512,28 @@
             onmouseenter={() => (hoveredLine = lineNum)}
             onmouseleave={() => (hoveredLine = null)}
             onclick={() => jumpToLine(lineNum)}
-            title={note || (hits.length > 0 ? `Jump to execution of line ${lineNum}` : undefined)}
+            title={note || (hits.length > 0 ? `Jump to line ${lineNum}` : undefined)}
           >
             <span class="ln-arrow">{isActive ? '▶' : ''}</span>
             <span class="ln-num tabular-nums">{lineNum}</span>
             <span class="ln-code">{@html highlightLine(rawLine, lang)}</span>
             {#if hits.length > 0}
-              <span class="ln-hits tabular-nums" title="Executed {hits.length} time(s)">×{hits.length}</span>
+              <span class="ln-hits tabular-nums">×{hits.length}</span>
             {/if}
           </button>
         {/each}
       </div>
 
-      <div class="code-line-note">
+      <div class="code-note">
         {#if hoveredLine && lesson.lineNotes[lang]?.[hoveredLine]}
-          <span class="note-tag">Line {hoveredLine}</span>
+          <span class="note-k">L{hoveredLine}</span>
           <span>{lesson.lineNotes[lang][hoveredLine]}</span>
         {:else if lesson.lineNotes[lang]?.[activeLine]}
-          <span class="note-tag active">Line {activeLine}</span>
+          <span class="note-k active">L{activeLine}</span>
           <span>{lesson.lineNotes[lang][activeLine]}</span>
         {:else}
-          <span class="note-tag">Tip</span>
-          <span>Hover any line or click a <code>×N</code> line to see how it updates the visualizer chart.</span>
+          <span class="note-k">TIP</span>
+          <span>Click any line with ×N to jump to its step on the chart.</span>
         {/if}
       </div>
     </div>
@@ -599,128 +545,58 @@
     width: 100%;
     max-width: 1360px;
     margin: 0 auto;
-    padding: 18px 22px 44px;
+    padding: 16px 22px 44px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
 
-  .ws-header {
+  .ws-bar {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 14px;
     flex-wrap: wrap;
-    padding: 18px 20px;
-    border-radius: 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid var(--border);
   }
 
-  .ws-title-group {
-    flex: 1 1 500px;
-  }
-
-  .ws-back {
-    background: none;
-    border: none;
-    color: var(--text-secondary);
-    font-size: 0.79rem;
-    font-weight: 600;
-    padding: 0;
-    cursor: pointer;
-    margin-bottom: 6px;
-  }
-  .ws-back:hover {
-    color: var(--text);
-    text-decoration: underline;
-  }
-
-  .ws-title-row {
+  .ws-left,
+  .ws-right {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
   }
 
-  .ws-title-row h1 {
+  .ws-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ws-title h1 {
     margin: 0;
-    font-size: 1.48rem;
+    font-size: 1.25rem;
     font-weight: 800;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     color: var(--text);
   }
 
-  .lvl-pill {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  .badge-2d {
     font-size: 0.68rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 3px 8px;
-    border-radius: 6px;
+    padding: 2px 7px;
+    border: 1px solid var(--border-2d);
+    border-radius: 3px;
     background: var(--surface-2);
-    border: 1px solid var(--border);
     color: var(--text-secondary);
   }
 
-  .ws-concept {
-    margin: 6px 0 0;
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-    line-height: 1.52;
-  }
-
-  .ws-meta-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 10px;
-  }
-
-  .complexity-chips {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .c-chip {
+  .cx-tag {
     font-size: 0.74rem;
     color: var(--text-muted);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 4px 10px;
-  }
-  .c-chip strong { color: var(--text); }
-
-  .action-buttons {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .complete-btn {
-    padding: 7px 14px;
-    border-radius: 8px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface-2);
-    color: var(--text);
-    font-weight: 600;
-    font-size: 0.79rem;
-    cursor: pointer;
-    transition: all 0.14s ease;
-  }
-
-  .complete-btn:hover {
-    background: var(--surface-hover);
-  }
-
-  .complete-btn.is-done {
-    background: var(--btn-primary-bg);
-    color: var(--btn-primary-fg);
-    border-color: var(--btn-primary-bg);
   }
 
   .prev-next {
@@ -728,23 +604,64 @@
     gap: 6px;
   }
 
-  .nav-step-btn {
-    padding: 7px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
+  .btn-2d {
+    padding: 6px 11px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-2d);
     background: var(--surface);
     color: var(--text);
-    font-size: 0.78rem;
-    font-weight: 600;
+    font-size: 0.75rem;
+    font-weight: 700;
     cursor: pointer;
+    box-shadow: 2px 2px 0 var(--shadow-btn);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
   }
-  .nav-step-btn:hover:not(:disabled) {
-    background: var(--surface-hover);
+  .btn-2d.mini { padding: 5px 8px; }
+  .btn-2d.play-w { min-width: 86px; }
+  .btn-2d.primary {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
     border-color: var(--border-strong);
   }
-  .nav-step-btn:disabled {
+  .btn-2d:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+  .btn-2d.primary:hover:not(:disabled) {
+    background: var(--btn-primary-bg);
+    opacity: 0.9;
+  }
+  .btn-2d:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--shadow-btn);
+  }
+  .btn-2d:disabled {
     opacity: 0.35;
     cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .seg-2d {
+    display: inline-flex;
+    border: 1.5px solid var(--border-2d);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .seg-btn {
+    border: none;
+    border-right: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.71rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn:hover { background: var(--surface-hover); color: var(--text); }
+  .seg-btn.is-active {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-fg);
   }
 
   .studio-grid {
@@ -754,102 +671,64 @@
     align-items: start;
   }
 
-  .viz-pane,
-  .code-pane {
+  .panel-2d {
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: 1.5px solid var(--border-2d);
+    border-radius: 4px;
+    box-shadow: 4px 4px 0 var(--shadow-2d);
     overflow: hidden;
   }
 
   .viz-pane {
-    padding: 16px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
 
-  .input-bar {
+  .input-strip {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 10px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: var(--bg-subtle);
+    padding: 10px 12px;
     border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-subtle);
   }
 
-  .ib-title {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+  .strip-lbl {
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--text-secondary);
   }
-  .ib-title strong { font-size: 0.81rem; color: var(--text); }
-  .ib-title span { font-size: 0.74rem; color: var(--text-muted); }
 
   .ib-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
   }
 
-  .ib-input {
-    flex: 1 1 180px;
+  .in-2d {
+    width: 170px;
     background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 7px;
-    padding: 6px 10px;
+    border: 1.5px solid var(--border-2d);
+    border-radius: 4px;
+    padding: 5px 8px;
     color: var(--text);
-    font-size: 0.81rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
     -webkit-user-select: text;
     user-select: text;
   }
-  .ib-input.small { flex: 0 0 76px; }
-  .ib-input.small-text { flex: 0 0 110px; }
-
-  .target-lbl,
-  .start-lbl {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.75rem;
-    color: var(--text-secondary);
-    font-weight: 600;
-  }
-
-  .ib-btn,
-  .node-pick {
-    padding: 6px 11px;
-    border-radius: 7px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--text);
-    font-size: 0.76rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .ib-btn:hover,
-  .node-pick:hover {
-    background: var(--surface-hover);
-  }
-  .ib-btn.primary,
-  .node-pick.is-active {
-    background: var(--btn-primary-bg);
-    border-color: var(--btn-primary-bg);
-    color: var(--btn-primary-fg);
-  }
-  .ib-btn.ghost {
-    background: transparent;
-    border-color: var(--border);
-    color: var(--text-muted);
-  }
+  .in-2d.small { width: 64px; }
+  .in-2d.small-text { width: 96px; }
 
   .viz-stage {
-    min-height: 270px;
-    padding: 16px;
-    border-radius: 10px;
+    min-height: 268px;
+    padding: 14px;
+    border-radius: 4px;
     background: var(--viz-stage-bg);
     border: 1px solid var(--border);
     display: flex;
@@ -857,153 +736,100 @@
     justify-content: center;
   }
 
-  .playback-bar {
+  .playback-strip {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: var(--bg-subtle);
+    padding: 10px 12px;
     border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-subtle);
   }
 
-  .pb-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-
-  .pb-btn {
-    padding: 7px 12px;
-    border-radius: 7px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--text);
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .pb-btn:hover:not(:disabled) {
-    background: var(--surface-hover);
-  }
-  .pb-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-  .pb-btn.play-btn {
-    background: var(--btn-primary-bg);
-    color: var(--btn-primary-fg);
-    border-color: var(--btn-primary-bg);
-    min-width: 90px;
-  }
-
-  .pb-scrubber {
+  .pb-row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: space-between;
     flex-wrap: wrap;
+    gap: 8px;
   }
 
-  .step-counter {
-    font-size: 0.77rem;
-    color: var(--text-muted);
-    min-width: 90px;
+  .pb-btns {
+    display: flex;
+    gap: 6px;
   }
-  .step-counter strong { color: var(--text); }
 
-  .pb-scrubber input[type='range'] {
-    flex: 1 1 160px;
+  .scrubber-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .step-num {
+    font-size: 0.75rem;
+    font-weight: 700;
+    min-width: 58px;
+    color: var(--text-secondary);
+  }
+
+  .scrubber-row input[type='range'] {
+    flex: 1;
     accent-color: var(--text);
     cursor: pointer;
   }
 
-  .speed-group {
-    display: inline-flex;
-    gap: 2px;
-    background: var(--surface);
-    padding: 2px;
-    border-radius: 7px;
-    border: 1px solid var(--border);
-  }
-
-  .speed-pill {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 0.71rem;
-    font-weight: 600;
-    padding: 4px 8px;
-    border-radius: 5px;
-    cursor: pointer;
-  }
-  .speed-pill.is-active {
-    background: var(--pill-active-bg);
-    color: var(--pill-active-fg);
-  }
-
-  .effect-card {
-    padding: 14px 16px;
-    border-radius: 10px;
+  .effect-box {
+    padding: 12px 14px;
+    border: 1.5px solid var(--border-2d);
+    border-radius: 4px;
     background: var(--bg-subtle);
-    border: 1px solid var(--border-strong);
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 8px;
   }
 
-  .ec-head {
+  .ef-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    flex-wrap: wrap;
   }
 
-  .ec-phase {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  .ef-title {
     font-size: 0.74rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--text);
   }
 
-  .ec-line-badge {
+  .ef-line {
     font-size: 0.71rem;
     font-weight: 700;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    padding: 3px 9px;
-    border-radius: 6px;
+    padding: 2px 7px;
+    border-radius: 3px;
     background: var(--btn-primary-bg);
     color: var(--btn-primary-fg);
   }
 
-  .ec-text {
+  .ef-desc {
     margin: 0;
-    font-size: 0.87rem;
-    line-height: 1.5;
-    color: var(--text);
+    font-size: 0.82rem;
+    line-height: 1.48;
+    color: var(--text-secondary);
   }
 
   .vars-row {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
     gap: 6px;
   }
 
-  .vars-lbl {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.71rem;
-    color: var(--text-muted);
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-
   .var-chip {
-    font-size: 0.74rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: var(--surface);
+    font-size: 0.72rem;
+    padding: 2px 7px;
     border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--surface);
     color: var(--text-secondary);
   }
   .var-chip strong { color: var(--text); }
@@ -1014,58 +840,30 @@
     flex-direction: column;
   }
 
-  .code-header {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
+  .code-head {
+    padding: 10px 14px;
+    border-bottom: 1.5px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
     background: var(--bg-subtle);
   }
 
-  .ch-left {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .ch-title { font-size: 0.86rem; font-weight: 700; color: var(--text); }
-  .ch-hint { font-size: 0.72rem; color: var(--text-muted); }
-
-  .code-lang-tabs {
-    display: inline-flex;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 2px;
-    gap: 2px;
-  }
-
-  .cl-tab {
-    border: none;
-    background: transparent;
-    color: var(--text-secondary);
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 5px 11px;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-  .cl-tab.is-active {
-    background: var(--pill-active-bg);
-    color: var(--pill-active-fg);
+  .ch-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
   }
 
   .code-scroll {
     padding: 10px 0;
     overflow-x: auto;
-    max-height: 520px;
+    max-height: 510px;
     overflow-y: auto;
     background: var(--code-bg);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.81rem;
-    line-height: 1.56;
+    font-size: 0.8rem;
+    line-height: 1.58;
   }
 
   .code-line {
@@ -1082,35 +880,28 @@
     font-size: inherit;
     line-height: inherit;
     cursor: default;
-    transition: background 0.12s ease;
     border-left: 3px solid transparent;
   }
 
-  .code-line.is-clickable {
-    cursor: pointer;
-  }
-
-  .code-line:hover {
-    background: var(--code-line-hover);
-  }
-
+  .code-line.is-clickable { cursor: pointer; }
+  .code-line:hover { background: var(--code-line-hover); }
   .code-line.is-active {
     background: var(--code-line-active);
     border-left-color: var(--code-line-border);
   }
 
   .ln-arrow {
-    width: 14px;
-    font-size: 0.7rem;
-    color: var(--text);
+    width: 12px;
+    font-size: 0.68rem;
+    color: var(--code-line-border);
     flex-shrink: 0;
   }
 
   .ln-num {
-    width: 24px;
+    width: 22px;
     text-align: right;
     color: var(--code-num);
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     flex-shrink: 0;
     user-select: none;
   }
@@ -1128,46 +919,45 @@
   }
 
   .ln-hits {
-    font-size: 0.67rem;
-    padding: 1px 6px;
-    border-radius: 5px;
+    font-size: 0.66rem;
+    padding: 1px 5px;
+    border-radius: 3px;
     background: var(--surface-2);
     border: 1px solid var(--border);
-    color: var(--text-secondary);
+    color: var(--text-muted);
     flex-shrink: 0;
   }
 
-  .code-line-note {
-    padding: 11px 16px;
-    border-top: 1px solid var(--border);
+  .code-note {
+    padding: 10px 14px;
+    border-top: 1.5px solid var(--border);
     background: var(--bg-subtle);
-    font-size: 0.79rem;
+    font-size: 0.76rem;
     color: var(--text-secondary);
     display: flex;
     align-items: center;
-    gap: 10px;
-    line-height: 1.45;
+    gap: 8px;
+    line-height: 1.4;
   }
 
-  .note-tag {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  .note-k {
     font-size: 0.68rem;
     font-weight: 700;
-    text-transform: uppercase;
-    padding: 2px 8px;
-    border-radius: 5px;
-    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border-2d);
     background: var(--surface);
     color: var(--text);
     flex-shrink: 0;
   }
 
-  .note-tag.active {
+  .note-k.active {
     background: var(--btn-primary-bg);
     color: var(--btn-primary-fg);
     border-color: var(--btn-primary-bg);
   }
 
+  /* Preserved color syntax highlighting for Go, Java, C# */
   :global(.tok-kw) { color: var(--tok-kw); font-weight: 700; }
   :global(.tok-type) { color: var(--tok-type); font-weight: 600; }
   :global(.tok-fn) { color: var(--tok-fn); font-weight: 600; }

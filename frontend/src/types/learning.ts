@@ -13,6 +13,11 @@ export type VisualizerKind =
   | 'graph'
   | 'dp-table';
 
+export interface SyllabusGroup {
+  level: DifficultyLevel;
+  topics: string[];
+}
+
 export interface ModuleMeta {
   id: string;
   title: string;
@@ -22,7 +27,7 @@ export interface ModuleMeta {
   accent: string;
   status: 'available' | 'coming-soon';
   tags: string[];
-  plannedTopics?: string[];
+  syllabus?: SyllabusGroup[];
 }
 
 export interface ArrayState {
@@ -120,7 +125,10 @@ export interface GraphState {
 
 export interface DpTableState {
   amount: number;
-  coins: number[];
+  coins?: number[];
+  sourceLabel?: string;
+  sourceValues?: (number | string)[];
+  cellPrefix?: string;
   dp: (number | string)[];
   currentAmount?: number;
   currentCoin?: number;
@@ -144,7 +152,22 @@ export interface TraceStep {
 }
 
 export interface InputControlConfig {
-  type: 'array' | 'array-target' | 'stack-ops' | 'queue-ops' | 'linked-list-ops' | 'bst-ops' | 'hash-ops' | 'heap-ops' | 'graph-traversal' | 'dijkstra' | 'dp-coins';
+  type:
+    | 'array'
+    | 'array-target'
+    | 'stack-ops'
+    | 'queue-ops'
+    | 'linked-list-ops'
+    | 'bst-ops'
+    | 'hash-ops'
+    | 'heap-ops'
+    | 'graph-traversal'
+    | 'dijkstra'
+    | 'dp-coins'
+    | 'parens-input'
+    | 'tree-traversal'
+    | 'single-number'
+    | 'static-preset';
   label: string;
   hint: string;
 }

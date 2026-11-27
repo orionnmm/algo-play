@@ -185,9 +185,9 @@ export const SEARCHING_AND_ADVANCED_ALGO_LESSONS: LessonMeta[] = [
 
   {
     id: 'coin-change-dp',
-    moduleId: 'algorithms',
-    title: 'Coin Change (1D Dynamic Programming)',
-    level: 'advanced',
+    moduleId: 'dp',
+    title: 'Coin Change (1D DP)',
+    level: 'intermediate',
     summary: 'Fills a bottom-up DP table dp[0..amount] to find the minimum number of coins needed to make each amount.',
     concept:
       'Bottom-up DP avoids exponential recursion by computing optimal subproblems dp[1], dp[2], ... up to dp[amount], transitioning via dp[a] = min(dp[a], 1 + dp[a - coin]).',
@@ -345,7 +345,7 @@ export const SEARCHING_AND_ADVANCED_ALGO_LESSONS: LessonMeta[] = [
 
   {
     id: 'dijkstra',
-    moduleId: 'algorithms',
+    moduleId: 'graphs',
     title: "Dijkstra's Shortest Path",
     level: 'advanced',
     summary: 'Greedily settles the closest unvisited node and relaxes outgoing weighted edges to update shortest distances.',
