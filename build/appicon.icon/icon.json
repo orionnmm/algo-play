@@ -1,6 +1,6 @@
 {
   "fill" : {
-    "automatic-gradient" : "extended-gray:1.00000,1.00000"
+    "solid" : "srgb:0.03529,0.03529,0.04314,1.00000"
   },
   "groups" : [
     {
@@ -10,20 +10,20 @@
             {
               "appearance" : "dark",
               "value" : {
-                "solid" : "srgb:0.92143,0.92145,0.92144,1.00000"
+                "solid" : "srgb:0.98039,0.98039,0.98039,1.00000"
               }
             },
             {
               "appearance" : "tinted",
               "value" : {
-                "solid" : "srgb:0.83742,0.83744,0.83743,1.00000"
+                "solid" : "srgb:0.92143,0.92145,0.92144,1.00000"
               }
             }
           ],
-          "image-name" : "wails_icon_vector.svg",
-          "name" : "wails_icon_vector",
+          "image-name" : "algoplay_icon_vector.svg",
+          "name" : "algoplay_icon_vector",
           "position" : {
-            "scale" : 0.85,
+            "scale" : 0.78,
             "translation-in-points" : [
               0.0,
               0.0
@@ -33,12 +33,12 @@
       ],
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.5
+        "opacity" : 0.35
       },
-      "specular" : true,
+      "specular" : false,
       "translucency" : {
-        "enabled" : true,
-        "value" : 0.5
+        "enabled" : false,
+        "value" : 0.0
       }
     }
   ],

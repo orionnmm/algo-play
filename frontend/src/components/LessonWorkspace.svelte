@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import type { LanguageId, LessonMeta, ModuleMeta } from '../types/learning';
-  import { getNextPrevLesson } from '../data/lessons';
+  import { getLessonDocs, getNextPrevLesson } from '../data/lessons';
   import { highlightLine } from '../lib/syntaxHighlight';
   import { progressStore } from '../lib/progressStore.svelte';
   import { soundEngine } from '../lib/soundEngine';
@@ -49,6 +49,7 @@
   const lang = $derived(progressStore.preferredLanguage);
   const completed = $derived(progressStore.isCompleted(moduleMeta.id, lesson.id));
   const navNeighbors = $derived(getNextPrevLesson(moduleMeta.id, lesson.id));
+  const docs = $derived(getLessonDocs(lesson.id));
 
   function stopPlayback() {
     playing = false;
@@ -538,6 +539,50 @@
       </div>
     </div>
   </section>
+
+  <!-- Topic Documentation Below Visualizer & Code -->
+  {#if docs}
+    <section class="panel-2d docs-section" aria-label="Topic documentation">
+      <div class="docs-head">
+        <span class="docs-kicker">DOCS // {lesson.title.toUpperCase()}</span>
+        <span class="docs-cx tabular-nums">Time {lesson.timeComplexity} · Space {lesson.spaceComplexity}</span>
+      </div>
+
+      <div class="docs-grid">
+        <div class="docs-col">
+          <div class="doc-block">
+            <h2>01 // WHAT IS {lesson.title.toUpperCase()}?</h2>
+            <p>{docs.whatIsIt}</p>
+          </div>
+
+          <div class="doc-meta-grid">
+            <div class="doc-mini">
+              <span class="dm-label">WHEN TO USE</span>
+              <p>{docs.whenToUse}</p>
+            </div>
+            <div class="doc-mini">
+              <span class="dm-label">WATCH OUT</span>
+              <p>{docs.caveat}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="docs-col">
+          <div class="doc-block">
+            <h2>02 // HOW IT WORKS</h2>
+            <ol class="doc-steps">
+              {#each docs.howItWorks as stepText, idx}
+                <li>
+                  <span class="ds-num tabular-nums">{String(idx + 1).padStart(2, '0')}</span>
+                  <span>{stepText}</span>
+                </li>
+              {/each}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  {/if}
 </main>
 
 <style>
@@ -966,8 +1011,131 @@
   :global(.tok-comment) { color: var(--tok-comment); font-style: italic; }
   :global(.tok-op) { color: var(--tok-op); }
 
+  /* Topic Documentation Panel */
+  .docs-section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .docs-head {
+    padding: 10px 16px;
+    border-bottom: 1.5px solid var(--border);
+    background: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .docs-kicker {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text);
+  }
+
+  .docs-cx {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .docs-grid {
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+
+  .docs-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .doc-block h2 {
+    margin: 0 0 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .doc-block p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.62;
+    color: var(--text-secondary);
+  }
+
+  .doc-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .doc-mini {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .dm-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .doc-mini p {
+    margin: 0;
+    font-size: 0.77rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .doc-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .doc-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .ds-num {
+    font-size: 0.71rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border: 1px solid var(--border-2d);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--text);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
   @media (max-width: 1050px) {
-    .studio-grid {
+    .studio-grid,
+    .docs-grid,
+    .doc-meta-grid {
       grid-template-columns: 1fr;
     }
   }

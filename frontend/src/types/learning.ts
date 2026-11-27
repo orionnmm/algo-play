@@ -172,6 +172,13 @@ export interface InputControlConfig {
   hint: string;
 }
 
+export interface LessonDocs {
+  whatIsIt: string;
+  howItWorks: string[];
+  whenToUse: string;
+  caveat: string;
+}
+
 export interface LessonMeta {
   id: string;
   moduleId: string;

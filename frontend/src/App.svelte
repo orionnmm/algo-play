@@ -8,9 +8,11 @@
   import HomeView from './components/HomeView.svelte';
   import ModuleView from './components/ModuleView.svelte';
   import LessonWorkspace from './components/LessonWorkspace.svelte';
+  import AboutView from './components/AboutView.svelte';
 
   type RouteState =
     | { view: 'home' }
+    | { view: 'about' }
     | { view: 'module'; moduleId: string }
     | { view: 'lesson'; moduleId: string; lessonId: string };
 
@@ -18,6 +20,9 @@
     const raw = window.location.hash.replace(/^#\/?/, '').trim();
     if (!raw) return { view: 'home' };
     const parts = raw.split('/').filter(Boolean);
+    if (parts[0] === 'about') {
+      return { view: 'about' };
+    }
     if (parts[0] === 'module' && parts[1]) {
       return { view: 'module', moduleId: parts[1] };
     }
@@ -45,6 +50,11 @@
     route = { view: 'home' };
   }
 
+  function navigateAbout() {
+    window.location.hash = '#/about';
+    route = { view: 'about' };
+  }
+
   function navigateModule(moduleId: string) {
     window.location.hash = `#/module/${moduleId}`;
     route = { view: 'module', moduleId };
@@ -56,7 +66,7 @@
   }
 
   const activeModule = $derived(
-    route.view === 'home' ? undefined : getModuleById(route.moduleId)
+    route.view === 'module' || route.view === 'lesson' ? getModuleById(route.moduleId) : undefined
   );
   const activeLesson = $derived(
     route.view === 'lesson' ? getLesson(route.moduleId, route.lessonId) : undefined
@@ -67,11 +77,15 @@
   <TopNav
     {activeModule}
     {activeLesson}
+    isAbout={route.view === 'about'}
     onNavigateHome={navigateHome}
     onNavigateModule={navigateModule}
+    onNavigateAbout={navigateAbout}
   />
 
-  {#if route.view === 'lesson' && activeModule && activeLesson}
+  {#if route.view === 'about'}
+    <AboutView onBackHome={navigateHome} />
+  {:else if route.view === 'lesson' && activeModule && activeLesson}
     <LessonWorkspace
       moduleMeta={activeModule}
       lesson={activeLesson}
@@ -88,6 +102,7 @@
     <HomeView
       onOpenModule={navigateModule}
       onOpenLesson={navigateLesson}
+      onOpenAbout={navigateAbout}
     />
   {/if}
 </div>

@@ -1,9 +1,10 @@
-import type { DifficultyLevel, LessonMeta } from '../../types/learning';
+import type { DifficultyLevel, LessonDocs, LessonMeta } from '../../types/learning';
 import { SORTING_LESSONS } from './sorting';
 import { SEARCHING_AND_ADVANCED_ALGO_LESSONS } from './searchingAndGraphAlgo';
 import { LINEAR_DSA_LESSONS } from './linearDsa';
 import { NONLINEAR_DSA_LESSONS } from './nonlinearDsa';
 import { NEW_LESSONS } from './newLessons';
+import { LESSON_DOCS } from './lessonDocs';
 
 const LEVEL_ORDER: Record<DifficultyLevel, number> = {
   basic: 0,
@@ -41,4 +42,8 @@ export function getNextPrevLesson(
     prev: idx > 0 ? list[idx - 1] : undefined,
     next: idx < list.length - 1 ? list[idx + 1] : undefined
   };
+}
+
+export function getLessonDocs(lessonId: string): LessonDocs | undefined {
+  return LESSON_DOCS[lessonId];
 }

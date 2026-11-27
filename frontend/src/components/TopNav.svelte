@@ -7,13 +7,17 @@
   let {
     activeModule,
     activeLesson,
+    isAbout = false,
     onNavigateHome,
-    onNavigateModule
+    onNavigateModule,
+    onNavigateAbout
   }: {
     activeModule?: ModuleMeta;
     activeLesson?: LessonMeta;
+    isAbout?: boolean;
     onNavigateHome: () => void;
     onNavigateModule: (moduleId: string) => void;
+    onNavigateAbout: () => void;
   } = $props();
 
   const totalCount = ALL_LESSONS.length;
@@ -48,7 +52,10 @@
       <span class="brand-name">algoplay</span>
     </button>
 
-    {#if activeModule}
+    {#if isAbout}
+      <span class="crumb-sep">/</span>
+      <span class="crumb-current">About</span>
+    {:else if activeModule}
       <span class="crumb-sep">/</span>
       <button
         class="crumb-btn"
@@ -124,6 +131,18 @@
       {/if}
     </button>
 
+    <button
+      class="about-btn"
+      class:is-active={isAbout}
+      onclick={() => {
+        soundEngine.playClick();
+        onNavigateAbout();
+      }}
+      title="About AlgoPlay"
+    >
+      about
+    </button>
+
     <div class="stat-2d tabular-nums">{completedCount}/{totalCount}</div>
   </div>
 </header>
@@ -154,7 +173,8 @@
 
   button,
   .seg-2d,
-  .stat-2d {
+  .stat-2d,
+  .about-btn {
     --wails-draggable: no-drag;
   }
 
@@ -285,6 +305,31 @@
   .btn-2d-icon svg {
     width: 14px;
     height: 14px;
+  }
+
+  .about-btn {
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-2d);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--shadow-btn);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  .about-btn:hover {
+    background: var(--surface-hover);
+  }
+  .about-btn.is-active {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-fg);
+    border-color: var(--pill-active-bg);
+  }
+  .about-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--shadow-btn);
   }
 
   .stat-2d {

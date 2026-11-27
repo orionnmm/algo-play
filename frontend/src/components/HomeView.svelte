@@ -1,15 +1,18 @@
 <script lang="ts">
   import { MODULES } from '../data/modules';
   import { ALL_LESSONS, getLesson, getLessonsForModule } from '../data/lessons';
+  import { APP_META, openExternalUrl } from '../data/appMeta';
   import { progressStore } from '../lib/progressStore.svelte';
   import { soundEngine } from '../lib/soundEngine';
 
   let {
     onOpenModule,
-    onOpenLesson
+    onOpenLesson,
+    onOpenAbout
   }: {
     onOpenModule: (moduleId: string) => void;
     onOpenLesson: (moduleId: string, lessonId: string) => void;
+    onOpenAbout: () => void;
   } = $props();
 
   const totalLessons = ALL_LESSONS.length;
@@ -140,6 +143,26 @@
       {/each}
     </div>
   </section>
+
+  <footer class="home-footer">
+    <span class="hf-meta tabular-nums">
+      {APP_META.name} v{APP_META.version} · Developed by <strong>{APP_META.developedBy}</strong>
+    </span>
+    <div class="hf-links">
+      <button class="hf-link" onclick={() => { soundEngine.playClick(); void openExternalUrl(APP_META.githubUrl); }}>
+        GitHub ↗
+      </button>
+      <button class="hf-link" onclick={() => { soundEngine.playClick(); void openExternalUrl(APP_META.websiteUrl); }}>
+        Website ↗
+      </button>
+      <button class="hf-link" onclick={() => { soundEngine.playClick(); void openExternalUrl(`mailto:${APP_META.contactEmail}`); }}>
+        Contact ↗
+      </button>
+      <button class="hf-link is-about" onclick={() => { soundEngine.playClick(); onOpenAbout(); }}>
+        About →
+      </button>
+    </div>
+  </footer>
 </main>
 
 <style>
@@ -395,6 +418,50 @@
     font-size: 0.76rem;
     font-weight: 700;
     color: var(--text);
+  }
+
+  .home-footer {
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .hf-meta strong {
+    color: var(--text);
+  }
+
+  .hf-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .hf-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text-secondary);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .hf-link:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  .hf-link.is-about {
+    color: var(--text);
+    font-weight: 700;
   }
 
   @media (max-width: 760px) {
