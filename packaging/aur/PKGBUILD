@@ -1,0 +1,20 @@
+# Maintainer: myintmyatt <orion-dev@nyinyimyintmyat.com>
+pkgname=algo-play-bin
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Interactive Algorithm and Data Structures learning studio with Go, Java, and C# code sync"
+arch=('x86_64')
+url="https://github.com/orionnmm/algo-play"
+license=('MIT')
+depends=('gtk4' 'webkitgtk-6.0')
+provides=('algo-play')
+conflicts=('algo-play')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/orionnmm/algo-play/releases/download/v${pkgver}/AlgoPlay-linux-amd64.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  install -Dm755 "${srcdir}/algo-play" "${pkgdir}/usr/bin/algo-play"
+  install -Dm644 "${srcdir}/algo-play.desktop" "${pkgdir}/usr/share/applications/algo-play.desktop"
+  install -Dm644 "${srcdir}/algo-play.svg" "${pkgdir}/usr/share/icons/hicolor/scalable/apps/algo-play.svg"
+  install -Dm644 "${srcdir}/algo-play.png" "${pkgdir}/usr/share/icons/hicolor/1024x1024/apps/algo-play.png"
+}

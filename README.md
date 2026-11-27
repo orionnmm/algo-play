@@ -20,12 +20,13 @@ Get the latest desktop build for **macOS**, **Windows**, or **Linux** from the G
 | **Windows** (`amd64`) | Portable (`.zip`) | [AlgoPlay-windows-amd64.zip](https://github.com/orionnmm/algo-play/releases/latest/download/AlgoPlay-windows-amd64.zip) |
 | **Windows** (`arm64`) | Portable (`.zip`) | [AlgoPlay-windows-arm64.zip](https://github.com/orionnmm/algo-play/releases/latest/download/AlgoPlay-windows-arm64.zip) |
 | **Linux** (`amd64`) | Tarball (`.tar.gz`) | [AlgoPlay-linux-amd64.tar.gz](https://github.com/orionnmm/algo-play/releases/latest/download/AlgoPlay-linux-amd64.tar.gz) |
-| **Linux** (Debian / Ubuntu / Fedora) | `.deb` & `.rpm` packages | [Browse Release Assets](https://github.com/orionnmm/algo-play/releases/latest) |
+| **Linux** (Arch / Debian / Fedora) | `.pkg.tar.zst`, `.deb`, `.rpm` | [Browse Release Assets](https://github.com/orionnmm/algo-play/releases/latest) |
 
 > **Platform Notes**
 > - **macOS:** If Gatekeeper warns on first launch for an ad-hoc signed build, right-click `AlgoPlay.app` → **Open** (or allow it in *System Settings → Privacy & Security*).
 > - **Windows:** Requires WebView2 (preinstalled on Windows 10/11; the NSIS installer includes the WebView2 bootstrapper).
-> - **Linux:** Requires GTK4 and WebKitGTK 6.0 (`libgtk-4-1` and `libwebkitgtk-6.0-4` on Ubuntu 24.04+/Debian 13+, or `gtk4` and `webkitgtk6.0` on Fedora/Arch).
+> - **Linux:** Requires GTK4 and WebKitGTK 6.0 (`libgtk-4-1` and `libwebkitgtk-6.0-4` on Ubuntu 24.04+/Debian 13+, `gtk4` and `webkitgtk6.0` on Arch/Fedora).
+> - **Arch Linux / Hyprland:** Download the `.pkg.tar.zst` asset and install with `sudo pacman -U algo-play-*.pkg.tar.zst`, or extract the `.tar.gz` (`tar -xzf AlgoPlay-linux-amd64.tar.gz && ./algo-play`). If WebKit renders a blank window on Hyprland + NVIDIA, launch with `WEBKIT_DISABLE_DMABUF_RENDERER=1 algo-play`. See [`packaging/aur/PKGBUILD`](packaging/aur/PKGBUILD) for AUR publishing (`yay -S algo-play-bin`).
 
 ---
 

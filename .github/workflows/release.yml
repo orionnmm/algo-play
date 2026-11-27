@@ -133,13 +133,18 @@ jobs:
           cd build && wails3 generate .desktop -name "AlgoPlay" -exec "algo-play" -icon "algo-play" -outputfile "linux/algo-play.desktop" -categories "Development;Education;" && cd ..
           wails3 tool package -name "algo-play" -format deb -config ./build/linux/nfpm/nfpm.yaml -out ./bin
           wails3 tool package -name "algo-play" -format rpm -config ./build/linux/nfpm/nfpm.yaml -out ./bin
-          tar -czf bin/AlgoPlay-linux-amd64.tar.gz -C bin algo-play
+          wails3 tool package -name "algo-play" -format archlinux -config ./build/linux/nfpm/nfpm.yaml -out ./bin
+          cp build/linux/algo-play.desktop bin/algo-play.desktop
+          cp frontend/public/appicon.svg bin/algo-play.svg
+          cp build/appicon.png bin/algo-play.png
+          tar -czf bin/AlgoPlay-linux-amd64.tar.gz -C bin algo-play algo-play.desktop algo-play.svg algo-play.png
       - uses: actions/upload-artifact@v4
         with:
           name: linux-dist
           path: |
             bin/*.deb
             bin/*.rpm
+            bin/*.pkg.tar.zst
             bin/AlgoPlay-linux-amd64.tar.gz
 
   release:
