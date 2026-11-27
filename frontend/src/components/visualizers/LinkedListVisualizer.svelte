@@ -14,7 +14,7 @@
 <div class="ll-wrap">
   {#if stateData.nodes.length === 0}
     <div class="ll-empty">
-      <span class="ptr-badge">head</span>
+      <span class="ptr-badge is-head">head</span>
       <span class="arrow">→</span>
       <span class="null-pill">null</span>
     </div>
@@ -37,8 +37,8 @@
         </div>
         <div class="ll-arrow" aria-hidden="true">
           <svg width="34" height="20" viewBox="0 0 34 20">
-            <line x1="2" y1="10" x2="26" y2="10" stroke="#64748b" stroke-width="2" />
-            <polyline points="21,5 28,10 21,15" fill="none" stroke="#64748b" stroke-width="2" />
+            <line x1="2" y1="10" x2="26" y2="10" stroke="currentColor" stroke-width="2" />
+            <polyline points="21,5 28,10 21,15" fill="none" stroke="currentColor" stroke-width="2" />
           </svg>
         </div>
       {/each}
@@ -92,29 +92,31 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     padding: 2px 6px;
     border-radius: 4px;
-    background: rgba(168, 85, 247, 0.22);
-    color: #e9d5ff;
+    background: rgba(168, 85, 247, 0.18);
+    color: #7e22ce;
     border: 1px solid rgba(168, 85, 247, 0.45);
   }
+  :global([data-theme='dark']) .ptr-badge { color: #e9d5ff; }
 
   .ptr-badge.is-head {
-    background: rgba(56, 189, 248, 0.22);
-    color: #7dd3fc;
-    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(59, 130, 246, 0.18);
+    color: #2563eb;
+    border-color: rgba(59, 130, 246, 0.45);
   }
+  :global([data-theme='dark']) .ptr-badge.is-head { color: #93c5fd; }
 
   .ll-node {
     display: flex;
     border-radius: 10px;
     overflow: hidden;
-    border: 1.5px solid rgba(148, 163, 184, 0.45);
-    background: rgba(30, 41, 59, 0.95);
+    border: 1.5px solid var(--viz-node-border);
+    background: var(--viz-node-bg);
     transition: all 0.2s ease;
   }
 
   .ll-node.is-hl {
-    border-color: #34d399;
-    box-shadow: 0 0 16px rgba(52, 211, 153, 0.4);
+    border-color: #10b981;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.32);
     transform: translateY(-2px);
   }
 
@@ -122,29 +124,30 @@
     padding: 11px 16px;
     font-weight: 700;
     font-size: 1rem;
-    color: #f8fafc;
-    border-right: 1px solid rgba(148, 163, 184, 0.3);
+    color: var(--viz-node-text);
+    border-right: 1px solid var(--viz-node-border);
   }
 
   .ll-next {
     padding: 11px 10px;
     font-size: 0.7rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: #94a3b8;
-    background: rgba(15, 23, 42, 0.7);
+    color: var(--viz-label);
+    background: var(--viz-strip-bg);
     display: flex;
     align-items: center;
   }
 
   .ll-pos {
     font-size: 0.68rem;
-    color: #64748b;
+    color: var(--viz-label);
   }
 
   .ll-arrow {
     display: flex;
     align-items: center;
     padding-top: 6px;
+    color: var(--viz-label);
   }
 
   .null-pill {
@@ -152,8 +155,8 @@
     font-size: 0.78rem;
     padding: 7px 12px;
     border-radius: 8px;
-    border: 1px dashed rgba(148, 163, 184, 0.4);
-    color: #94a3b8;
-    background: rgba(15, 23, 42, 0.55);
+    border: 1px dashed var(--viz-node-border);
+    color: var(--viz-label);
+    background: var(--viz-strip-bg);
   }
 </style>

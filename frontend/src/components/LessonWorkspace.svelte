@@ -4,6 +4,7 @@
   import { getNextPrevLesson } from '../data/lessons';
   import { highlightLine } from '../lib/syntaxHighlight';
   import { progressStore } from '../lib/progressStore.svelte';
+  import { soundEngine } from '../lib/soundEngine';
 
   import ArrayBarVisualizer from './visualizers/ArrayBarVisualizer.svelte';
   import StackQueueVisualizer from './visualizers/StackQueueVisualizer.svelte';
@@ -31,7 +32,6 @@
   let speedMs = $state(750);
   let hoveredLine = $state<number | null>(null);
 
-  // Interactive form states
   let arrayText = $state('');
   let targetText = $state('');
   let opNumberText = $state('45');
@@ -71,7 +71,6 @@
     }
   }
 
-  // Re-initialize whenever the lesson changes
   $effect(() => {
     const key = `${moduleMeta.id}/${lesson.id}`;
     if (key !== lastLessonKey) {
@@ -94,7 +93,6 @@
   const codeLines = $derived(lesson.code[lang].split('\n'));
   const activeLine = $derived(currentStep?.line[lang] ?? 1);
 
-  // Map each 1-based line number in current language -> step indices where that line fires
   const lineHits = $derived.by(() => {
     const hits = new Map<number, number[]>();
     trace.forEach((st, idx) => {
@@ -106,7 +104,6 @@
     return hits;
   });
 
-  // Auto-scroll active line into view gently
   $effect(() => {
     const ln = activeLine;
     void tick().then(() => {
@@ -122,15 +119,18 @@
     stopPlayback();
   });
 
-  function goToStep(nextIdx: number) {
+  function goToStep(nextIdx: number, playAudio = true) {
     const clamped = Math.min(Math.max(0, nextIdx), trace.length - 1);
     stepIndex = clamped;
+    if (playAudio) {
+      soundEngine.playStepForTrace(trace[clamped]);
+    }
     void progressStore.recordLessonVisit(moduleMeta.id, lesson.id, clamped, clamped + 1);
   }
 
   function stepForward() {
     if (safeIndex < trace.length - 1) {
-      goToStep(safeIndex + 1);
+      goToStep(safeIndex + 1, true);
     } else {
       stopPlayback();
     }
@@ -139,27 +139,30 @@
   function stepBack() {
     stopPlayback();
     if (safeIndex > 0) {
-      goToStep(safeIndex - 1);
+      goToStep(safeIndex - 1, true);
     }
   }
 
   function resetSteps() {
     stopPlayback();
-    goToStep(0);
+    soundEngine.playClick();
+    goToStep(0, false);
   }
 
   function togglePlay() {
     if (playing) {
       stopPlayback();
+      soundEngine.playClick();
       return;
     }
     if (safeIndex >= trace.length - 1) {
       stepIndex = 0;
     }
     playing = true;
+    soundEngine.playStepForTrace(trace[stepIndex]);
     playTimer = setInterval(() => {
       if (stepIndex < trace.length - 1) {
-        goToStep(stepIndex + 1);
+        goToStep(stepIndex + 1, true);
       } else {
         stopPlayback();
       }
@@ -167,6 +170,7 @@
   }
 
   function changeSpeed(newSpeed: number) {
+    soundEngine.playClick();
     speedMs = newSpeed;
     if (playing) {
       stopPlayback();
@@ -179,11 +183,12 @@
     if (!stepsForLine || stepsForLine.length === 0) return;
     stopPlayback();
     const nextAfterCurrent = stepsForLine.find((idx) => idx > safeIndex);
-    goToStep(nextAfterCurrent ?? stepsForLine[0]);
+    goToStep(nextAfterCurrent ?? stepsForLine[0], true);
   }
 
   function applyArrayInput() {
     stopPlayback();
+    soundEngine.playClick();
     const nums = arrayText
       .split(/[,\s]+/)
       .map((s) => Number(s.trim()))
@@ -201,6 +206,7 @@
 
   function randomizeArray() {
     stopPlayback();
+    soundEngine.playClick();
     const len = 7;
     const vals = Array.from({ length: len }, () => Math.floor(Math.random() * 48) + 6);
     if (lesson.inputConfig.type === 'array-target') {
@@ -222,20 +228,21 @@
     const nextOps = [...existing, opPayload].slice(-14);
     currentInput = { ...currentInput, operations: nextOps };
     const nextTrace = lesson.buildTrace(currentInput);
-    // Jump near the start of the newly appended operation
-    goToStep(Math.max(0, nextTrace.length - 2));
+    goToStep(Math.max(0, nextTrace.length - 2), true);
   }
 
   function resetDefaultInput() {
     stopPlayback();
+    soundEngine.playClick();
     const cloned = structuredClone(lesson.defaultInput);
     currentInput = cloned;
     syncFormFromInput(cloned);
-    goToStep(0);
+    goToStep(0, false);
   }
 
   function applyDpInput() {
     stopPlayback();
+    soundEngine.playClick();
     const amt = Math.min(14, Math.max(4, Math.round(Number(dpAmountText) || 11)));
     const coins = dpCoinsText
       .split(/[,\s]+/)
@@ -244,19 +251,21 @@
       .slice(0, 4);
     currentInput = { amount: amt, coins: coins.length > 0 ? coins : [1, 3, 4] };
     syncFormFromInput(currentInput);
-    goToStep(0);
+    goToStep(0, false);
   }
 
   function switchGraphMode(mode: 'bfs' | 'dfs') {
     stopPlayback();
+    soundEngine.playClick();
     currentInput = { ...currentInput, mode };
-    goToStep(0);
+    goToStep(0, false);
   }
 
   function switchGraphStart(start: string) {
     stopPlayback();
+    soundEngine.playClick();
     currentInput = { ...currentInput, start };
-    goToStep(0);
+    goToStep(0, false);
   }
 
   const langs: { id: LanguageId; label: string }[] = [
@@ -267,23 +276,28 @@
 </script>
 
 <main class="workspace">
-  <!-- Lesson Header -->
   <section class="ws-header">
     <div class="ws-title-group">
-      <button class="ws-back" onclick={() => onBackModule(moduleMeta.id)}>
+      <button
+        class="ws-back"
+        onclick={() => {
+          soundEngine.playClick();
+          onBackModule(moduleMeta.id);
+        }}
+      >
         ← {moduleMeta.title}
       </button>
       <div class="ws-title-row">
         <h1>{lesson.title}</h1>
-        <span class="lvl-pill lvl-{lesson.level}">{lesson.level}</span>
+        <span class="lvl-pill">{lesson.level}</span>
       </div>
       <p class="ws-concept">{lesson.concept}</p>
     </div>
 
     <div class="ws-meta-actions">
       <div class="complexity-chips">
-        <span class="c-chip">Time: <strong>{lesson.timeComplexity}</strong></span>
-        <span class="c-chip">Space: <strong>{lesson.spaceComplexity}</strong></span>
+        <span class="c-chip">Time <strong>{lesson.timeComplexity}</strong></span>
+        <span class="c-chip">Space <strong>{lesson.spaceComplexity}</strong></span>
       </div>
 
       <div class="action-buttons">
@@ -292,14 +306,17 @@
           class:is-done={completed}
           onclick={() => progressStore.setLessonCompleted(moduleMeta.id, lesson.id, !completed)}
         >
-          {completed ? '✓ Completed' : 'Mark as Completed'}
+          {completed ? '✓ Completed' : 'Mark Completed'}
         </button>
 
         <div class="prev-next">
           <button
             class="nav-step-btn"
             disabled={!navNeighbors.prev}
-            onclick={() => navNeighbors.prev && onOpenLesson(moduleMeta.id, navNeighbors.prev.id)}
+            onclick={() => {
+              soundEngine.playClick();
+              if (navNeighbors.prev) onOpenLesson(moduleMeta.id, navNeighbors.prev.id);
+            }}
             title={navNeighbors.prev?.title ?? 'No previous lesson'}
           >
             ← Prev
@@ -307,7 +324,10 @@
           <button
             class="nav-step-btn"
             disabled={!navNeighbors.next}
-            onclick={() => navNeighbors.next && onOpenLesson(moduleMeta.id, navNeighbors.next.id)}
+            onclick={() => {
+              soundEngine.playClick();
+              if (navNeighbors.next) onOpenLesson(moduleMeta.id, navNeighbors.next.id);
+            }}
             title={navNeighbors.next?.title ?? 'No next lesson'}
           >
             Next →
@@ -317,11 +337,9 @@
     </div>
   </section>
 
-  <!-- Split Interactive Studio -->
   <section class="studio-grid">
-    <!-- Left Column: Visualizer Chart + Controls + Step Explanation -->
+    <!-- Left Column: Visualizer Chart + Controls + Step Effect -->
     <div class="viz-pane">
-      <!-- Interactive Data / Operations Toolbar -->
       <div class="input-bar">
         <div class="ib-title">
           <strong>{lesson.inputConfig.label}</strong>
@@ -430,7 +448,6 @@
         </div>
       </div>
 
-      <!-- Live Chart Stage -->
       <div class="viz-stage">
         {#if currentStep?.arrayState}
           <ArrayBarVisualizer
@@ -452,19 +469,18 @@
         {/if}
       </div>
 
-      <!-- Playback & Scrubber -->
       <div class="playback-bar">
         <div class="pb-buttons">
           <button class="pb-btn" onclick={resetSteps} title="Reset to step 1">⏮ Reset</button>
-          <button class="pb-btn" onclick={stepBack} disabled={safeIndex === 0}>◀ Step Back</button>
+          <button class="pb-btn" onclick={stepBack} disabled={safeIndex === 0}>◀ Back</button>
           <button class="pb-btn play-btn" onclick={togglePlay}>
             {playing ? '⏸ Pause' : '▶ Play'}
           </button>
-          <button class="pb-btn" onclick={stepForward} disabled={safeIndex >= trace.length - 1}>Step Next ▶</button>
+          <button class="pb-btn" onclick={stepForward} disabled={safeIndex >= trace.length - 1}>Next ▶</button>
         </div>
 
         <div class="pb-scrubber">
-          <span class="step-counter">Step <strong>{safeIndex + 1}</strong> / {trace.length}</span>
+          <span class="step-counter tabular-nums">Step <strong>{safeIndex + 1}</strong> / {trace.length}</span>
           <input
             type="range"
             min="0"
@@ -472,7 +488,7 @@
             value={safeIndex}
             oninput={(e) => {
               stopPlayback();
-              goToStep(Number((e.target as HTMLInputElement).value));
+              goToStep(Number((e.target as HTMLInputElement).value), true);
             }}
             aria-label="Execution step scrubber"
           />
@@ -490,20 +506,19 @@
         </div>
       </div>
 
-      <!-- Line-to-Chart Effect Explanation & Live Variables -->
       {#if currentStep}
         <div class="effect-card">
           <div class="ec-head">
             <span class="ec-phase">{currentStep.title}</span>
-            <span class="ec-line-badge">
-              Pointing at {lang === 'csharp' ? 'C#' : lang.toUpperCase()} Line {activeLine}
+            <span class="ec-line-badge tabular-nums">
+              {lang === 'csharp' ? 'C#' : lang.toUpperCase()} · Line {activeLine}
             </span>
           </div>
           <p class="ec-text">{currentStep.explanation}</p>
 
           {#if currentStep.variables && Object.keys(currentStep.variables).length > 0}
             <div class="vars-row">
-              <span class="vars-lbl">State:</span>
+              <span class="vars-lbl">Vars</span>
               {#each Object.entries(currentStep.variables) as [k, v]}
                 <span class="var-chip"><code>{k}</code> = <strong>{v}</strong></span>
               {/each}
@@ -513,19 +528,22 @@
       {/if}
     </div>
 
-    <!-- Right Column: Multi-Language Synchronized Source Code -->
+    <!-- Right Column: Multi-Language Source Code -->
     <div class="code-pane">
       <div class="code-header">
         <div class="ch-left">
           <span class="ch-title">Sample Source Code</span>
-          <span class="ch-hint">Click any highlighted line to jump to its chart effect</span>
+          <span class="ch-hint">Click any line with ×N to jump to its chart effect</span>
         </div>
         <div class="code-lang-tabs" role="tablist">
           {#each langs as l}
             <button
               class="cl-tab"
               class:is-active={lang === l.id}
-              onclick={() => progressStore.setPreferredLanguage(l.id)}
+              onclick={() => {
+                soundEngine.playClick();
+                void progressStore.setPreferredLanguage(l.id);
+              }}
             >
               {l.label}
             </button>
@@ -551,10 +569,10 @@
             title={note || (hits.length > 0 ? `Jump to execution of line ${lineNum}` : undefined)}
           >
             <span class="ln-arrow">{isActive ? '▶' : ''}</span>
-            <span class="ln-num">{lineNum}</span>
+            <span class="ln-num tabular-nums">{lineNum}</span>
             <span class="ln-code">{@html highlightLine(rawLine, lang)}</span>
             {#if hits.length > 0}
-              <span class="ln-hits" title="Executed {hits.length} time(s) in this trace">×{hits.length}</span>
+              <span class="ln-hits tabular-nums" title="Executed {hits.length} time(s)">×{hits.length}</span>
             {/if}
           </button>
         {/each}
@@ -565,11 +583,11 @@
           <span class="note-tag">Line {hoveredLine}</span>
           <span>{lesson.lineNotes[lang][hoveredLine]}</span>
         {:else if lesson.lineNotes[lang]?.[activeLine]}
-          <span class="note-tag active">Active Line {activeLine}</span>
+          <span class="note-tag active">Line {activeLine}</span>
           <span>{lesson.lineNotes[lang][activeLine]}</span>
         {:else}
           <span class="note-tag">Tip</span>
-          <span>Hover any line or click a line with a <code>×N</code> badge to inspect how it affects the visualizer chart.</span>
+          <span>Hover any line or click a <code>×N</code> line to see how it updates the visualizer chart.</span>
         {/if}
       </div>
     </div>
@@ -578,12 +596,13 @@
 
 <style>
   .workspace {
-    max-width: 1380px;
+    width: 100%;
+    max-width: 1360px;
     margin: 0 auto;
-    padding: 18px 22px 40px;
+    padding: 18px 22px 44px;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }
 
   .ws-header {
@@ -593,9 +612,9 @@
     gap: 20px;
     flex-wrap: wrap;
     padding: 18px 20px;
-    border-radius: 15px;
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
   }
 
   .ws-title-group {
@@ -605,14 +624,17 @@
   .ws-back {
     background: none;
     border: none;
-    color: #7dd3fc;
-    font-size: 0.8rem;
-    font-weight: 700;
+    color: var(--text-secondary);
+    font-size: 0.79rem;
+    font-weight: 600;
     padding: 0;
     cursor: pointer;
     margin-bottom: 6px;
   }
-  .ws-back:hover { text-decoration: underline; }
+  .ws-back:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
 
   .ws-title-row {
     display: flex;
@@ -623,28 +645,30 @@
 
   .ws-title-row h1 {
     margin: 0;
-    font-size: 1.5rem;
-    font-weight: 850;
-    color: #f8fafc;
+    font-size: 1.48rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--text);
   }
 
   .lvl-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.68rem;
-    font-weight: 800;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    padding: 3px 9px;
-    border-radius: 999px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
   }
-  .lvl-basic { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
-  .lvl-intermediate { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-  .lvl-advanced { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
 
   .ws-concept {
     margin: 6px 0 0;
-    color: #94a3b8;
-    font-size: 0.86rem;
-    line-height: 1.5;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.52;
   }
 
   .ws-meta-actions {
@@ -661,14 +685,14 @@
   }
 
   .c-chip {
-    font-size: 0.75rem;
-    color: #94a3b8;
-    background: rgba(9, 13, 24, 0.75);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: 8px;
-    padding: 5px 10px;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 4px 10px;
   }
-  .c-chip strong { color: #e2e8f0; }
+  .c-chip strong { color: var(--text); }
 
   .action-buttons {
     display: flex;
@@ -678,21 +702,25 @@
   }
 
   .complete-btn {
-    padding: 8px 14px;
-    border-radius: 9px;
-    border: 1px solid rgba(52, 211, 153, 0.45);
-    background: rgba(16, 185, 129, 0.14);
-    color: #a7f3d0;
-    font-weight: 700;
-    font-size: 0.8rem;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.79rem;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.14s ease;
+  }
+
+  .complete-btn:hover {
+    background: var(--surface-hover);
   }
 
   .complete-btn.is-done {
-    background: #10b981;
-    color: #042016;
-    border-color: #34d399;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: var(--btn-primary-bg);
   }
 
   .prev-next {
@@ -701,33 +729,36 @@
   }
 
   .nav-step-btn {
-    padding: 8px 12px;
-    border-radius: 9px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: rgba(30, 41, 59, 0.85);
-    color: #e2e8f0;
-    font-size: 0.79rem;
-    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.78rem;
+    font-weight: 600;
     cursor: pointer;
+  }
+  .nav-step-btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
   }
   .nav-step-btn:disabled {
     opacity: 0.35;
     cursor: not-allowed;
   }
 
-  /* Studio Grid */
   .studio-grid {
     display: grid;
     grid-template-columns: 1.15fr 0.95fr;
-    gap: 18px;
+    gap: 16px;
     align-items: start;
   }
 
   .viz-pane,
   .code-pane {
-    background: rgba(15, 23, 42, 0.88);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: 15px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
     overflow: hidden;
   }
 
@@ -743,9 +774,9 @@
     flex-direction: column;
     gap: 10px;
     padding: 12px 14px;
-    border-radius: 12px;
-    background: rgba(9, 13, 24, 0.68);
-    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
   }
 
   .ib-title {
@@ -753,73 +784,74 @@
     flex-direction: column;
     gap: 2px;
   }
-  .ib-title strong { font-size: 0.82rem; color: #e2e8f0; }
-  .ib-title span { font-size: 0.75rem; color: #94a3b8; }
+  .ib-title strong { font-size: 0.81rem; color: var(--text); }
+  .ib-title span { font-size: 0.74rem; color: var(--text-muted); }
 
   .ib-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
   }
 
   .ib-input {
     flex: 1 1 180px;
-    background: rgba(30, 41, 59, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
     padding: 6px 10px;
-    color: #f8fafc;
-    font-size: 0.82rem;
+    color: var(--text);
+    font-size: 0.81rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     -webkit-user-select: text;
     user-select: text;
   }
-  .ib-input.small {
-    flex: 0 0 78px;
-  }
-  .ib-input.small-text {
-    flex: 0 0 110px;
-  }
+  .ib-input.small { flex: 0 0 76px; }
+  .ib-input.small-text { flex: 0 0 110px; }
 
   .target-lbl,
   .start-lbl {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.76rem;
-    color: #94a3b8;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
     font-weight: 600;
   }
 
   .ib-btn,
   .node-pick {
     padding: 6px 11px;
-    border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    background: rgba(30, 41, 59, 0.92);
-    color: #e2e8f0;
-    font-size: 0.77rem;
-    font-weight: 700;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.76rem;
+    font-weight: 600;
     cursor: pointer;
+  }
+  .ib-btn:hover,
+  .node-pick:hover {
+    background: var(--surface-hover);
   }
   .ib-btn.primary,
   .node-pick.is-active {
-    background: rgba(56, 189, 248, 0.22);
-    border-color: #38bdf8;
-    color: #e0f2fe;
+    background: var(--btn-primary-bg);
+    border-color: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
   }
   .ib-btn.ghost {
     background: transparent;
-    color: #94a3b8;
+    border-color: var(--border);
+    color: var(--text-muted);
   }
 
   .viz-stage {
     min-height: 270px;
     padding: 16px;
-    border-radius: 12px;
-    background: radial-gradient(circle at top, rgba(30, 41, 59, 0.55), rgba(9, 13, 24, 0.85));
-    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 10px;
+    background: var(--viz-stage-bg);
+    border: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -830,33 +862,36 @@
     flex-direction: column;
     gap: 10px;
     padding: 12px 14px;
-    border-radius: 12px;
-    background: rgba(9, 13, 24, 0.7);
-    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
   }
 
   .pb-buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 7px;
   }
 
   .pb-btn {
     padding: 7px 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.24);
-    background: rgba(30, 41, 59, 0.9);
-    color: #e2e8f0;
-    font-size: 0.79rem;
-    font-weight: 700;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.78rem;
+    font-weight: 600;
     cursor: pointer;
+  }
+  .pb-btn:hover:not(:disabled) {
+    background: var(--surface-hover);
   }
   .pb-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .pb-btn.play-btn {
-    background: linear-gradient(135deg, #38bdf8, #6366f1);
-    color: #061020;
-    border: none;
-    min-width: 92px;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: var(--btn-primary-bg);
+    min-width: 90px;
   }
 
   .pb-scrubber {
@@ -867,47 +902,47 @@
   }
 
   .step-counter {
-    font-size: 0.78rem;
-    color: #94a3b8;
-    min-width: 92px;
+    font-size: 0.77rem;
+    color: var(--text-muted);
+    min-width: 90px;
   }
-  .step-counter strong { color: #f8fafc; }
+  .step-counter strong { color: var(--text); }
 
   .pb-scrubber input[type='range'] {
     flex: 1 1 160px;
-    accent-color: #38bdf8;
+    accent-color: var(--text);
     cursor: pointer;
   }
 
   .speed-group {
     display: inline-flex;
-    gap: 3px;
-    background: rgba(15, 23, 42, 0.9);
+    gap: 2px;
+    background: var(--surface);
     padding: 2px;
-    border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 7px;
+    border: 1px solid var(--border);
   }
 
   .speed-pill {
     border: none;
     background: transparent;
-    color: #94a3b8;
-    font-size: 0.72rem;
-    font-weight: 700;
+    color: var(--text-muted);
+    font-size: 0.71rem;
+    font-weight: 600;
     padding: 4px 8px;
-    border-radius: 6px;
+    border-radius: 5px;
     cursor: pointer;
   }
   .speed-pill.is-active {
-    background: rgba(56, 189, 248, 0.22);
-    color: #7dd3fc;
+    background: var(--pill-active-bg);
+    color: var(--pill-active-fg);
   }
 
   .effect-card {
     padding: 14px 16px;
-    border-radius: 12px;
-    background: rgba(30, 41, 59, 0.55);
-    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
     display: flex;
     flex-direction: column;
     gap: 9px;
@@ -922,29 +957,29 @@
   }
 
   .ec-phase {
-    font-size: 0.76rem;
-    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #38bdf8;
+    letter-spacing: 0.05em;
+    color: var(--text);
   }
 
   .ec-line-badge {
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     font-weight: 700;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     padding: 3px 9px;
-    border-radius: 999px;
-    background: rgba(245, 158, 11, 0.16);
-    border: 1px solid rgba(245, 158, 11, 0.4);
-    color: #fde68a;
+    border-radius: 6px;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
   }
 
   .ec-text {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: 0.87rem;
     line-height: 1.5;
-    color: #f1f5f9;
+    color: var(--text);
   }
 
   .vars-row {
@@ -955,21 +990,23 @@
   }
 
   .vars-lbl {
-    font-size: 0.74rem;
-    color: #94a3b8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.71rem;
+    color: var(--text-muted);
     font-weight: 600;
+    text-transform: uppercase;
   }
 
   .var-chip {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     padding: 2px 8px;
     border-radius: 6px;
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    color: #cbd5e1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
   }
-  .var-chip strong { color: #7dd3fc; }
+  .var-chip strong { color: var(--text); }
 
   /* Code Pane */
   .code-pane {
@@ -979,13 +1016,13 @@
 
   .code-header {
     padding: 12px 16px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
-    background: rgba(9, 13, 24, 0.65);
+    background: var(--bg-subtle);
   }
 
   .ch-left {
@@ -993,13 +1030,13 @@
     flex-direction: column;
     gap: 2px;
   }
-  .ch-title { font-size: 0.88rem; font-weight: 800; color: #f8fafc; }
-  .ch-hint { font-size: 0.73rem; color: #94a3b8; }
+  .ch-title { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+  .ch-hint { font-size: 0.72rem; color: var(--text-muted); }
 
   .code-lang-tabs {
     display: inline-flex;
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 8px;
     padding: 2px;
     gap: 2px;
@@ -1008,16 +1045,16 @@
   .cl-tab {
     border: none;
     background: transparent;
-    color: #94a3b8;
-    font-size: 0.76rem;
-    font-weight: 700;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
     padding: 5px 11px;
     border-radius: 6px;
     cursor: pointer;
   }
   .cl-tab.is-active {
-    background: rgba(167, 139, 250, 0.22);
-    color: #ddd6fe;
+    background: var(--pill-active-bg);
+    color: var(--pill-active-fg);
   }
 
   .code-scroll {
@@ -1025,10 +1062,10 @@
     overflow-x: auto;
     max-height: 520px;
     overflow-y: auto;
-    background: #090d16;
+    background: var(--code-bg);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.81rem;
-    line-height: 1.55;
+    line-height: 1.56;
   }
 
   .code-line {
@@ -1040,7 +1077,7 @@
     gap: 8px;
     padding: 2px 14px 2px 10px;
     text-align: left;
-    color: #e2e8f0;
+    color: var(--text);
     font-family: inherit;
     font-size: inherit;
     line-height: inherit;
@@ -1054,32 +1091,32 @@
   }
 
   .code-line:hover {
-    background: rgba(148, 163, 184, 0.08);
+    background: var(--code-line-hover);
   }
 
   .code-line.is-active {
-    background: rgba(245, 158, 11, 0.16);
-    border-left-color: #f59e0b;
+    background: var(--code-line-active);
+    border-left-color: var(--code-line-border);
   }
 
   .ln-arrow {
     width: 14px;
-    font-size: 0.72rem;
-    color: #fbbf24;
+    font-size: 0.7rem;
+    color: var(--text);
     flex-shrink: 0;
   }
 
   .ln-num {
     width: 24px;
     text-align: right;
-    color: #475569;
-    font-size: 0.74rem;
+    color: var(--code-num);
+    font-size: 0.73rem;
     flex-shrink: 0;
     user-select: none;
   }
 
   .code-line.is-active .ln-num {
-    color: #fbbf24;
+    color: var(--text);
     font-weight: 700;
   }
 
@@ -1091,20 +1128,21 @@
   }
 
   .ln-hits {
-    font-size: 0.68rem;
+    font-size: 0.67rem;
     padding: 1px 6px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.14);
-    color: #7dd3fc;
+    border-radius: 5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
     flex-shrink: 0;
   }
 
   .code-line-note {
     padding: 11px 16px;
-    border-top: 1px solid rgba(148, 163, 184, 0.16);
-    background: rgba(15, 23, 42, 0.92);
-    font-size: 0.8rem;
-    color: #cbd5e1;
+    border-top: 1px solid var(--border);
+    background: var(--bg-subtle);
+    font-size: 0.79rem;
+    color: var(--text-secondary);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1112,29 +1150,31 @@
   }
 
   .note-tag {
-    font-size: 0.69rem;
-    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
     text-transform: uppercase;
     padding: 2px 8px;
-    border-radius: 6px;
-    background: rgba(148, 163, 184, 0.18);
-    color: #e2e8f0;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
     flex-shrink: 0;
   }
 
   .note-tag.active {
-    background: rgba(245, 158, 11, 0.22);
-    color: #fde68a;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: var(--btn-primary-bg);
   }
 
-  /* Syntax Highlight Tokens */
-  :global(.tok-kw) { color: #c084fc; font-weight: 600; }
-  :global(.tok-type) { color: #38bdf8; }
-  :global(.tok-fn) { color: #60a5fa; }
-  :global(.tok-string) { color: #34d399; }
-  :global(.tok-number) { color: #fbbf24; }
-  :global(.tok-comment) { color: #64748b; font-style: italic; }
-  :global(.tok-op) { color: #94a3b8; }
+  :global(.tok-kw) { color: var(--tok-kw); font-weight: 700; }
+  :global(.tok-type) { color: var(--tok-type); font-weight: 600; }
+  :global(.tok-fn) { color: var(--tok-fn); font-weight: 600; }
+  :global(.tok-string) { color: var(--tok-string); }
+  :global(.tok-number) { color: var(--tok-number); }
+  :global(.tok-comment) { color: var(--tok-comment); font-style: italic; }
+  :global(.tok-op) { color: var(--tok-op); }
 
   @media (max-width: 1050px) {
     .studio-grid {

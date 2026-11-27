@@ -38,6 +38,22 @@ func TestProgressServiceLifecycle(t *testing.T) {
 		t.Fatalf("expected fallback to 'go', got %q", prog.PreferredLanguage)
 	}
 
+	// Theme and sound mute persistence
+	prog, err = svc.SetTheme("light")
+	if err != nil {
+		t.Fatalf("SetTheme() error: %v", err)
+	}
+	if prog.Theme != "light" {
+		t.Fatalf("expected light theme, got %q", prog.Theme)
+	}
+	prog, err = svc.SetSoundMuted(true)
+	if err != nil {
+		t.Fatalf("SetSoundMuted() error: %v", err)
+	}
+	if !prog.SoundMuted {
+		t.Fatalf("expected SoundMuted true")
+	}
+
 	// Record visit & completion
 	prog, err = svc.RecordLessonVisit("algorithms", "bubble-sort", 4, 5)
 	if err != nil {

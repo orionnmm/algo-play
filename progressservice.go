@@ -23,6 +23,8 @@ type LessonProgress struct {
 // UserProgress represents the persisted learning state for the desktop app.
 type UserProgress struct {
 	PreferredLanguage string                    `json:"preferredLanguage"`
+	Theme             string                    `json:"theme"`
+	SoundMuted        bool                      `json:"soundMuted"`
 	LastModuleID      string                    `json:"lastModuleId,omitempty"`
 	LastLessonID      string                    `json:"lastLessonId,omitempty"`
 	Lessons           map[string]LessonProgress `json:"lessons"`
@@ -55,6 +57,8 @@ func (p *ProgressService) filePath() string {
 func defaultProgress() UserProgress {
 	return UserProgress{
 		PreferredLanguage: "go",
+		Theme:             "dark",
+		SoundMuted:        false,
 		Lessons:           map[string]LessonProgress{},
 	}
 }
@@ -70,6 +74,10 @@ func isSupportedLanguage(lang string) bool {
 	default:
 		return false
 	}
+}
+
+func isSupportedTheme(theme string) bool {
+	return theme == "dark" || theme == "light"
 }
 
 func (p *ProgressService) loadLocked() (UserProgress, error) {
@@ -91,6 +99,9 @@ func (p *ProgressService) loadLocked() (UserProgress, error) {
 	}
 	if !isSupportedLanguage(prog.PreferredLanguage) {
 		prog.PreferredLanguage = "go"
+	}
+	if !isSupportedTheme(prog.Theme) {
+		prog.Theme = "dark"
 	}
 	return prog, nil
 }
@@ -131,6 +142,41 @@ func (p *ProgressService) SetPreferredLanguage(lang string) (UserProgress, error
 		prog = defaultProgress()
 	}
 	prog.PreferredLanguage = lang
+	if err := p.saveLocked(prog); err != nil {
+		return prog, err
+	}
+	return prog, nil
+}
+
+// SetTheme updates the UI theme ("dark" or "light").
+func (p *ProgressService) SetTheme(theme string) (UserProgress, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
+	if !isSupportedTheme(theme) {
+		theme = "dark"
+	}
+	prog, err := p.loadLocked()
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		prog = defaultProgress()
+	}
+	prog.Theme = theme
+	if err := p.saveLocked(prog); err != nil {
+		return prog, err
+	}
+	return prog, nil
+}
+
+// SetSoundMuted updates whether sound effects are muted.
+func (p *ProgressService) SetSoundMuted(muted bool) (UserProgress, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
+	prog, err := p.loadLocked()
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		prog = defaultProgress()
+	}
+	prog.SoundMuted = muted
 	if err := p.saveLocked(prog); err != nil {
 		return prog, err
 	}
@@ -202,12 +248,20 @@ func (p *ProgressService) SetLessonCompleted(moduleID, lessonID string, complete
 	return prog, nil
 }
 
-// ResetProgress clears all saved lesson progress while keeping language defaults.
+// ResetProgress clears all saved lesson progress while keeping UI preferences.
 func (p *ProgressService) ResetProgress() (UserProgress, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
+	prev, _ := p.loadLocked()
 	prog := defaultProgress()
+	if isSupportedLanguage(prev.PreferredLanguage) {
+		prog.PreferredLanguage = prev.PreferredLanguage
+	}
+	if isSupportedTheme(prev.Theme) {
+		prog.Theme = prev.Theme
+	}
+	prog.SoundMuted = prev.SoundMuted
 	if err := p.saveLocked(prog); err != nil {
 		return prog, err
 	}

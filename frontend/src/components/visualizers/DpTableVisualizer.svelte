@@ -57,7 +57,7 @@
 
   .dp-lbl {
     font-size: 0.78rem;
-    color: #94a3b8;
+    color: var(--viz-label);
   }
 
   .coin-chip {
@@ -65,15 +65,14 @@
     border-radius: 999px;
     font-weight: 700;
     font-size: 0.82rem;
-    background: rgba(30, 41, 59, 0.9);
-    border: 1.5px solid rgba(148, 163, 184, 0.35);
-    color: #cbd5e1;
+    background: var(--viz-node-bg);
+    border: 1.5px solid var(--viz-node-border);
+    color: var(--viz-node-text);
   }
 
   .coin-chip.is-active {
     border-color: #f59e0b;
     background: rgba(245, 158, 11, 0.22);
-    color: #fde68a;
   }
 
   .dp-grid {
@@ -88,8 +87,8 @@
     min-width: 58px;
     padding: 8px 10px;
     border-radius: 10px;
-    background: rgba(30, 41, 59, 0.92);
-    border: 1.5px solid rgba(148, 163, 184, 0.3);
+    background: var(--viz-node-bg);
+    border: 1.5px solid var(--viz-node-border);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -98,31 +97,31 @@
   }
 
   .dp-cell.is-sub {
-    border-color: #a78bfa;
-    background: rgba(76, 29, 149, 0.45);
+    border-color: #a855f7;
+    background: rgba(168, 85, 247, 0.2);
   }
 
   .dp-cell.is-current {
     border-color: #f59e0b;
-    background: rgba(120, 53, 15, 0.55);
+    background: rgba(245, 158, 11, 0.2);
   }
 
   .dp-cell.is-updated {
-    border-color: #34d399;
-    background: rgba(6, 78, 59, 0.65);
-    box-shadow: 0 0 14px rgba(52, 211, 153, 0.35);
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.22);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
   }
 
   .dp-idx {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.68rem;
-    color: #94a3b8;
+    color: var(--viz-label);
   }
 
   .dp-val {
     font-size: 1rem;
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--viz-node-text);
   }
 
   .dp-legend {
@@ -130,7 +129,7 @@
     gap: 14px;
     flex-wrap: wrap;
     font-size: 0.73rem;
-    color: #94a3b8;
+    color: var(--viz-label);
   }
   .dp-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }

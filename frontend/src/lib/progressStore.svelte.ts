@@ -1,22 +1,35 @@
 import { ProgressService } from '../../bindings/changeme';
 import type { LessonProgress, UserProgress } from '../../bindings/changeme/models';
 import type { LanguageId } from '../types/learning';
+import { soundEngine } from './soundEngine';
 
 const LOCAL_KEY = 'algoplay_progress_v1';
+
+export type ThemeMode = 'dark' | 'light';
 
 function normalizeProgress(raw?: Partial<UserProgress> | null): UserProgress {
   const lang =
     raw?.preferredLanguage === 'java' || raw?.preferredLanguage === 'csharp'
       ? raw.preferredLanguage
       : 'go';
+  const theme: ThemeMode = raw?.theme === 'light' ? 'light' : 'dark';
 
   return {
     preferredLanguage: lang,
+    theme,
+    soundMuted: Boolean(raw?.soundMuted),
     lastModuleId: raw?.lastModuleId || undefined,
     lastLessonId: raw?.lastLessonId || undefined,
     lessons: raw?.lessons ? { ...raw.lessons } : {},
     updatedAt: raw?.updatedAt
   };
+}
+
+function applyThemeAndAudio(prog: UserProgress): void {
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('data-theme', prog.theme === 'light' ? 'light' : 'dark');
+  }
+  soundEngine.setMuted(Boolean(prog.soundMuted));
 }
 
 function readLocalFallback(): UserProgress {
@@ -49,6 +62,14 @@ class ProgressStore {
     return 'go';
   }
 
+  get theme(): ThemeMode {
+    return this.data.theme === 'light' ? 'light' : 'dark';
+  }
+
+  get soundMuted(): boolean {
+    return Boolean(this.data.soundMuted);
+  }
+
   async init(): Promise<void> {
     try {
       const res = await ProgressService.GetProgress();
@@ -59,6 +80,7 @@ class ProgressStore {
       this.data = readLocalFallback();
       this.persistenceMode = 'browser';
     } finally {
+      applyThemeAndAudio(this.data);
       this.loaded = true;
     }
   }
@@ -73,6 +95,41 @@ class ProgressStore {
     } catch {
       this.persistenceMode = 'browser';
     }
+  }
+
+  async setTheme(theme: ThemeMode): Promise<void> {
+    this.data = { ...this.data, theme };
+    applyThemeAndAudio(this.data);
+    writeLocalFallback(this.data);
+    try {
+      const res = await ProgressService.SetTheme(theme);
+      this.data = normalizeProgress(res);
+      this.persistenceMode = 'desktop';
+    } catch {
+      this.persistenceMode = 'browser';
+    }
+  }
+
+  async toggleTheme(): Promise<void> {
+    await this.setTheme(this.theme === 'dark' ? 'light' : 'dark');
+  }
+
+  async setSoundMuted(muted: boolean): Promise<void> {
+    this.data = { ...this.data, soundMuted: muted };
+    applyThemeAndAudio(this.data);
+    writeLocalFallback(this.data);
+    if (!muted) soundEngine.playClick();
+    try {
+      const res = await ProgressService.SetSoundMuted(muted);
+      this.data = normalizeProgress(res);
+      this.persistenceMode = 'desktop';
+    } catch {
+      this.persistenceMode = 'browser';
+    }
+  }
+
+  async toggleSound(): Promise<void> {
+    await this.setSoundMuted(!this.soundMuted);
   }
 
   async recordLessonVisit(moduleId: string, lessonId: string, lastStep: number, stepsExplored: number): Promise<void> {
@@ -131,6 +188,11 @@ class ProgressStore {
       }
     };
     writeLocalFallback(this.data);
+    if (completed) {
+      soundEngine.playComplete();
+    } else {
+      soundEngine.playClick();
+    }
 
     try {
       const res = await ProgressService.SetLessonCompleted(moduleId, lessonId, completed);
@@ -145,7 +207,11 @@ class ProgressStore {
 
   async resetProgress(): Promise<void> {
     this.saving = true;
-    this.data = normalizeProgress(null);
+    this.data = normalizeProgress({
+      preferredLanguage: this.preferredLanguage,
+      theme: this.theme,
+      soundMuted: this.soundMuted
+    });
     writeLocalFallback(this.data);
     try {
       const res = await ProgressService.ResetProgress();

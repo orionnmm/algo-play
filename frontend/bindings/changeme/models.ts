@@ -19,6 +19,8 @@ export interface LessonProgress {
  */
 export interface UserProgress {
     "preferredLanguage": string;
+    "theme": string;
+    "soundMuted": boolean;
     "lastModuleId"?: string;
     "lastLessonId"?: string;
     "lessons": { [_ in string]?: LessonProgress } | null;

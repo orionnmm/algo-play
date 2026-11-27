@@ -1,6 +1,92 @@
-:root {
+:root,
+:root[data-theme='dark'] {
   color-scheme: dark;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg: #000000;
+  --bg-subtle: #09090b;
+  --surface: #0d0d0f;
+  --surface-2: #141417;
+  --surface-hover: #1d1d21;
+  --nav-bg: rgba(0, 0, 0, 0.88);
+  --border: #242429;
+  --border-strong: #3f3f46;
+  --text: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --btn-primary-bg: #fafafa;
+  --btn-primary-fg: #09090b;
+  --btn-secondary-bg: #141417;
+  --btn-secondary-fg: #fafafa;
+  --pill-active-bg: #fafafa;
+  --pill-active-fg: #09090b;
+
+  --code-bg: #070708;
+  --code-line-active: rgba(255, 255, 255, 0.08);
+  --code-line-hover: rgba(255, 255, 255, 0.04);
+  --code-line-border: #fafafa;
+  --code-num: #52525b;
+
+  --tok-kw: #d4d4d8;
+  --tok-type: #a1a1aa;
+  --tok-fn: #ffffff;
+  --tok-string: #86efac;
+  --tok-number: #fcd34d;
+  --tok-comment: #52525b;
+  --tok-op: #71717a;
+
+  --viz-stage-bg: #070709;
+  --viz-node-bg: #18181b;
+  --viz-node-border: #3f3f46;
+  --viz-node-text: #fafafa;
+  --viz-edge: #3f3f46;
+  --viz-label: #a1a1aa;
+  --viz-strip-bg: #111114;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-subtle: #f8f8f9;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --surface-hover: #ebebee;
+  --nav-bg: rgba(255, 255, 255, 0.9);
+  --border: #e4e4e7;
+  --border-strong: #a1a1aa;
+  --text: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --btn-primary-bg: #09090b;
+  --btn-primary-fg: #ffffff;
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-fg: #09090b;
+  --pill-active-bg: #09090b;
+  --pill-active-fg: #ffffff;
+
+  --code-bg: #fafafa;
+  --code-line-active: rgba(9, 9, 11, 0.06);
+  --code-line-hover: rgba(9, 9, 11, 0.035);
+  --code-line-border: #09090b;
+  --code-num: #a1a1aa;
+
+  --tok-kw: #09090b;
+  --tok-type: #52525b;
+  --tok-fn: #18181b;
+  --tok-string: #15803d;
+  --tok-number: #b45309;
+  --tok-comment: #a1a1aa;
+  --tok-op: #71717a;
+
+  --viz-stage-bg: #fafafa;
+  --viz-node-bg: #ffffff;
+  --viz-node-border: #d4d4d8;
+  --viz-node-text: #09090b;
+  --viz-edge: #d4d4d8;
+  --viz-label: #52525b;
+  --viz-strip-bg: #f4f4f5;
+}
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -14,12 +100,10 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background:
-    radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 36%),
-    radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.14), transparent 38%),
-    #0a0e18;
-  color: #f8fafc;
+  background: var(--bg);
+  color: var(--text);
   overflow-x: hidden;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 button,
@@ -28,20 +112,24 @@ select {
   font-family: inherit;
 }
 
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 ::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.5);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.28);
+  background: var(--border-strong);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
+  background: var(--text-muted);
 }

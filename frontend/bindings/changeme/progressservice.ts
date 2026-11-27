@@ -29,7 +29,7 @@ export function RecordLessonVisit(moduleID: string, lessonID: string, lastStep: 
 }
 
 /**
- * ResetProgress clears all saved lesson progress while keeping language defaults.
+ * ResetProgress clears all saved lesson progress while keeping UI preferences.
  */
 export function ResetProgress(): $CancellablePromise<$models.UserProgress> {
     return $Call.ByID(3001675874);
@@ -47,4 +47,18 @@ export function SetLessonCompleted(moduleID: string, lessonID: string, completed
  */
 export function SetPreferredLanguage(lang: string): $CancellablePromise<$models.UserProgress> {
     return $Call.ByID(3250728121, lang);
+}
+
+/**
+ * SetSoundMuted updates whether sound effects are muted.
+ */
+export function SetSoundMuted(muted: boolean): $CancellablePromise<$models.UserProgress> {
+    return $Call.ByID(246380072, muted);
+}
+
+/**
+ * SetTheme updates the UI theme ("dark" or "light").
+ */
+export function SetTheme(theme: string): $CancellablePromise<$models.UserProgress> {
+    return $Call.ByID(3281616871, theme);
 }

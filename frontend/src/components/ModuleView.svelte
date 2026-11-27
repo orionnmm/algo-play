@@ -2,6 +2,7 @@
   import type { DifficultyLevel, LessonMeta, ModuleMeta } from '../types/learning';
   import { getLessonsForModule } from '../data/lessons';
   import { progressStore } from '../lib/progressStore.svelte';
+  import { soundEngine } from '../lib/soundEngine';
 
   let {
     moduleMeta,
@@ -26,7 +27,7 @@
 
   const levels: { id: DifficultyLevel; title: string; subtitle: string }[] = [
     { id: 'basic', title: 'Basic Level', subtitle: 'Core mechanics, linear scans, and fundamental invariants.' },
-    { id: 'intermediate', title: 'Intermediate Level', subtitle: 'Divide & conquer, pointers, trees, and hash collision handling.' },
+    { id: 'intermediate', title: 'Intermediate Level', subtitle: 'Divide & conquer, pointers, trees, and collision handling.' },
     { id: 'advanced', title: 'Advanced Level', subtitle: 'Dynamic programming tables, priority heaps, and graph algorithms.' }
   ];
 
@@ -39,9 +40,17 @@
   }
 </script>
 
-<main class="mod-page" style="--mod-accent: {moduleMeta.accent}">
+<main class="mod-page">
   <div class="mod-header">
-    <button class="back-btn" onclick={onBackHome}>← All Modules</button>
+    <button
+      class="back-btn"
+      onclick={() => {
+        soundEngine.playClick();
+        onBackHome();
+      }}
+    >
+      ← All Modules
+    </button>
 
     <div class="mod-hero">
       <div class="mod-hero-text">
@@ -51,8 +60,8 @@
       </div>
 
       <div class="mod-progress-box">
-        <div class="mp-top">
-          <span>Module Mastery</span>
+        <div class="mp-top tabular-nums">
+          <span>Completion</span>
           <strong>{completedCount}/{lessons.length} ({pct}%)</strong>
         </div>
         <div class="mp-bar">
@@ -65,7 +74,10 @@
       <button
         class="filter-pill"
         class:is-active={selectedLevel === 'all'}
-        onclick={() => (selectedLevel = 'all')}
+        onclick={() => {
+          soundEngine.playClick();
+          selectedLevel = 'all';
+        }}
       >
         All Levels ({lessons.length})
       </button>
@@ -74,7 +86,10 @@
         <button
           class="filter-pill"
           class:is-active={selectedLevel === lvl.id}
-          onclick={() => (selectedLevel = lvl.id)}
+          onclick={() => {
+            soundEngine.playClick();
+            selectedLevel = lvl.id;
+          }}
         >
           {lvl.title.replace(' Level', '')} ({count})
         </button>
@@ -88,20 +103,17 @@
       {#if items.length > 0}
         <section class="level-section">
           <div class="lvl-head">
-            <span class="lvl-dot lvl-{lvl.id}"></span>
-            <div>
-              <h2>{lvl.title}</h2>
-              <p>{lvl.subtitle}</p>
-            </div>
+            <h2>{lvl.title}</h2>
+            <p>{lvl.subtitle}</p>
           </div>
 
           <div class="lesson-grid">
-            {#each items as lesson}
+            {#each items as lesson, idx}
               {@const done = progressStore.isCompleted(moduleMeta.id, lesson.id)}
               {@const started = progressStore.isStarted(moduleMeta.id, lesson.id)}
               <article class="lesson-card" class:is-done={done}>
                 <div class="lc-top">
-                  <span class="lc-lvl lvl-{lesson.level}">{lesson.level}</span>
+                  <span class="lc-lvl">{String(idx + 1).padStart(2, '0')} · {lesson.level}</span>
                   {#if done}
                     <span class="lc-status done">✓ Completed</span>
                   {:else if started}
@@ -115,13 +127,16 @@
                 <p class="lc-summary">{lesson.summary}</p>
 
                 <div class="lc-meta">
-                  <span>Time: <strong>{lesson.timeComplexity}</strong></span>
-                  <span>Space: <strong>{lesson.spaceComplexity}</strong></span>
+                  <div><span>Time</span><strong>{lesson.timeComplexity}</strong></div>
+                  <div><span>Space</span><strong>{lesson.spaceComplexity}</strong></div>
                 </div>
 
                 <button
                   class="lc-btn"
-                  onclick={() => onOpenLesson(moduleMeta.id, lesson.id)}
+                  onclick={() => {
+                    soundEngine.playClick();
+                    onOpenLesson(moduleMeta.id, lesson.id);
+                  }}
                 >
                   {done ? 'Review Visualizer →' : started ? 'Resume Visualizer →' : 'Launch Visualizer →'}
                 </button>
@@ -136,9 +151,10 @@
 
 <style>
   .mod-page {
-    max-width: 1220px;
+    width: 100%;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 24px 26px 52px;
+    padding: 24px 24px 56px;
     display: flex;
     flex-direction: column;
     gap: 28px;
@@ -146,20 +162,21 @@
 
   .back-btn {
     align-self: flex-start;
-    background: rgba(30, 41, 59, 0.75);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    color: #cbd5e1;
-    font-size: 0.82rem;
-    font-weight: 700;
-    padding: 7px 13px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 7px 12px;
     border-radius: 8px;
     cursor: pointer;
     margin-bottom: 14px;
   }
 
   .back-btn:hover {
-    background: rgba(51, 65, 85, 0.85);
-    color: #fff;
+    background: var(--surface-hover);
+    color: var(--text);
+    border-color: var(--border-strong);
   }
 
   .mod-hero {
@@ -169,47 +186,51 @@
     gap: 24px;
     flex-wrap: wrap;
     padding: 24px;
-    border-radius: 16px;
-    background: rgba(15, 23, 42, 0.86);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-left: 4px solid var(--mod-accent);
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
   }
 
   .mod-hero-text {
-    max-width: 680px;
+    max-width: 660px;
   }
 
   .mod-badge {
     display: inline-block;
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--mod-accent) 18%, transparent);
-    color: var(--mod-accent);
-    margin-bottom: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.69rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-secondary);
+    margin-bottom: 10px;
   }
 
   .mod-hero h1 {
     margin: 0 0 8px;
     font-size: 1.9rem;
-    font-weight: 850;
-    color: #f8fafc;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text);
   }
 
   .mod-hero p {
     margin: 0;
-    color: #94a3b8;
+    color: var(--text-secondary);
     line-height: 1.58;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
   }
 
   .mod-progress-box {
     min-width: 240px;
     padding: 14px 16px;
-    border-radius: 12px;
-    background: rgba(9, 13, 24, 0.72);
-    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -219,25 +240,25 @@
     display: flex;
     justify-content: space-between;
     font-size: 0.8rem;
-    color: #94a3b8;
+    color: var(--text-secondary);
   }
 
   .mp-top strong {
-    color: #f8fafc;
+    color: var(--text);
   }
 
   .mp-bar {
-    height: 8px;
+    height: 6px;
     border-radius: 999px;
-    background: rgba(51, 65, 85, 0.75);
+    background: var(--border);
     overflow: hidden;
   }
 
   .mp-fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--mod-accent), #34d399);
-    transition: width 0.3s ease;
+    background: var(--text);
+    transition: width 0.28s ease;
   }
 
   .level-filters {
@@ -249,85 +270,82 @@
 
   .filter-pill {
     padding: 7px 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: rgba(15, 23, 42, 0.75);
-    color: #94a3b8;
-    font-size: 0.8rem;
-    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 0.79rem;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.14s ease;
   }
 
   .filter-pill:hover {
-    color: #f8fafc;
+    color: var(--text);
+    border-color: var(--border-strong);
   }
 
   .filter-pill.is-active {
-    background: color-mix(in srgb, var(--mod-accent) 20%, transparent);
-    border-color: var(--mod-accent);
-    color: #f8fafc;
+    background: var(--pill-active-bg);
+    border-color: var(--pill-active-bg);
+    color: var(--pill-active-fg);
   }
 
   .levels-stack {
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 30px;
   }
 
   .lvl-head {
     display: flex;
-    align-items: center;
-    gap: 12px;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 10px;
     margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
   }
-
-  .lvl-dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 999px;
-  }
-  .lvl-dot.lvl-basic { background: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.5); }
-  .lvl-dot.lvl-intermediate { background: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
-  .lvl-dot.lvl-advanced { background: #f43f5e; box-shadow: 0 0 10px rgba(244, 63, 94, 0.5); }
 
   .lvl-head h2 {
     margin: 0;
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: #f8fafc;
+    font-size: 1.1rem;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    color: var(--text);
   }
 
   .lvl-head p {
-    margin: 2px 0 0;
-    font-size: 0.84rem;
-    color: #94a3b8;
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
   }
 
   .lesson-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
   }
 
   .lesson-card {
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
     padding: 18px;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    transition: transform 0.15s ease, border-color 0.15s ease;
+    transition: transform 0.14s ease, border-color 0.14s ease;
   }
 
   .lesson-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(148, 163, 184, 0.35);
+    border-color: var(--border-strong);
   }
 
   .lesson-card.is-done {
-    border-color: rgba(52, 211, 153, 0.35);
+    border-color: var(--border-strong);
   }
 
   .lc-top {
@@ -337,69 +355,90 @@
   }
 
   .lc-lvl {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.69rem;
-    font-weight: 800;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    padding: 3px 8px;
-    border-radius: 6px;
+    color: var(--text-muted);
   }
-  .lc-lvl.lvl-basic { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-  .lc-lvl.lvl-intermediate { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
-  .lc-lvl.lvl-advanced { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
 
   .lc-status {
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: #64748b;
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
   }
-  .lc-status.done { color: #34d399; }
-  .lc-status.started { color: #38bdf8; }
+
+  .lc-status.done {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: var(--btn-primary-bg);
+  }
+
+  .lc-status.started {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
 
   .lesson-card h3 {
-    margin: 0;
-    font-size: 1.06rem;
-    font-weight: 800;
-    color: #f8fafc;
+    margin: 2px 0 0;
+    font-size: 1.04rem;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    color: var(--text);
   }
 
   .lc-summary {
     margin: 0;
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     line-height: 1.5;
-    color: #94a3b8;
+    color: var(--text-secondary);
     flex: 1;
   }
 
   .lc-meta {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    font-size: 0.75rem;
-    color: #94a3b8;
+    gap: 4px;
+    font-size: 0.74rem;
+    color: var(--text-muted);
     padding: 8px 10px;
     border-radius: 8px;
-    background: rgba(9, 13, 24, 0.6);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .lc-meta div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .lc-meta strong {
-    color: #cbd5e1;
+    color: var(--text);
+    font-weight: 600;
   }
 
   .lc-btn {
     margin-top: 2px;
     padding: 9px 14px;
-    border-radius: 9px;
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    background: rgba(56, 189, 248, 0.14);
-    color: #e0f2fe;
-    font-size: 0.83rem;
-    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.14s ease;
   }
 
   .lc-btn:hover {
-    background: rgba(56, 189, 248, 0.25);
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: var(--btn-primary-bg);
   }
 </style>

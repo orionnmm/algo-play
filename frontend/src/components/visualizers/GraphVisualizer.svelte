@@ -112,7 +112,7 @@
   }
 
   .g-edge {
-    stroke: rgba(148, 163, 184, 0.35);
+    stroke: var(--viz-edge);
     stroke-width: 2.4;
     transition: all 0.2s ease;
   }
@@ -123,47 +123,53 @@
   }
 
   .w-pill {
-    fill: #0f172a;
-    stroke: rgba(148, 163, 184, 0.35);
+    fill: var(--viz-node-bg);
+    stroke: var(--viz-node-border);
     stroke-width: 1;
   }
   .w-pill.is-active {
     stroke: #f59e0b;
-    fill: #451a03;
+    fill: #d97706;
   }
   .w-text {
-    fill: #cbd5e1;
+    fill: var(--viz-node-text);
     font-size: 11px;
     font-weight: 700;
   }
 
   .g-node circle {
-    fill: #1e293b;
-    stroke: rgba(148, 163, 184, 0.55);
+    fill: var(--viz-node-bg);
+    stroke: var(--viz-node-border);
     stroke-width: 2.2;
     transition: all 0.2s ease;
   }
 
   .g-node text {
-    fill: #f8fafc;
+    fill: var(--viz-node-text);
     font-size: 14px;
     font-weight: 700;
   }
 
   .g-node.is-frontier circle {
-    fill: #312e81;
+    fill: #6d28d9;
     stroke: #a78bfa;
   }
 
   .g-node.is-visited circle {
-    fill: #064e3b;
+    fill: #059669;
     stroke: #34d399;
   }
 
   .g-node.is-current circle {
-    fill: #78350f;
+    fill: #d97706;
     stroke: #fbbf24;
     stroke-width: 3.2;
+  }
+
+  .g-node.is-frontier text,
+  .g-node.is-visited text,
+  .g-node.is-current text {
+    fill: #ffffff;
   }
 
   .graph-panels {
@@ -179,14 +185,14 @@
     gap: 8px;
     padding: 8px 12px;
     border-radius: 10px;
-    background: rgba(15, 23, 42, 0.68);
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: var(--viz-strip-bg);
+    border: 1px solid var(--viz-node-border);
   }
 
   .gp-title {
     font-size: 0.74rem;
     font-weight: 600;
-    color: #94a3b8;
+    color: var(--viz-label);
   }
 
   .gp-items {
@@ -197,7 +203,7 @@
 
   .gp-empty {
     font-size: 0.75rem;
-    color: #64748b;
+    color: var(--viz-label);
   }
 
   .gp-chip {
@@ -205,15 +211,15 @@
     font-size: 0.76rem;
     padding: 3px 8px;
     border-radius: 6px;
-    background: rgba(51, 65, 85, 0.8);
-    color: #e2e8f0;
-    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: var(--viz-node-bg);
+    color: var(--viz-node-text);
+    border: 1px solid var(--viz-node-border);
   }
 
   .dist-chip.is-settled,
   .order-chip {
-    border-color: rgba(52, 211, 153, 0.5);
-    background: rgba(6, 78, 59, 0.55);
-    color: #a7f3d0;
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--viz-node-text);
   }
 </style>

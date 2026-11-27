@@ -2,6 +2,7 @@
   import { MODULES } from '../data/modules';
   import { ALL_LESSONS, getLesson, getLessonsForModule } from '../data/lessons';
   import { progressStore } from '../lib/progressStore.svelte';
+  import { soundEngine } from '../lib/soundEngine';
 
   let {
     onOpenModule,
@@ -27,6 +28,7 @@
   let confirmReset = $state(false);
 
   async function handleReset() {
+    soundEngine.playClick();
     if (!confirmReset) {
       confirmReset = true;
       setTimeout(() => (confirmReset = false), 3500);
@@ -38,85 +40,100 @@
 </script>
 
 <main class="home-page">
-  <section class="hero-card">
-    <div class="hero-copy">
-      <div class="hero-eyebrow">
-        <span class="eyebrow-pill">Desktop Interactive Studio</span>
-        <span class="eyebrow-langs">Go · Java · C#</span>
+  <section class="hero-grid">
+    <div class="hero-main">
+      <div class="hero-kicker">
+        <span>DESKTOP STUDIO</span>
+        <span class="dot-sep">·</span>
+        <span>GO / JAVA / C#</span>
       </div>
 
       <h1 class="hero-title">AlgoPlay</h1>
       <p class="hero-desc">
-        Learn Algorithms and Data Structures visually. Step forward, backward, or point directly at
-        any line of <strong>Go</strong>, <strong>Java</strong>, or <strong>C#</strong> source code
-        to see how it mutates the live chart, pointers, and memory state—with your learning progress
-        saved automatically on your computer.
+        An interactive learning workspace for Algorithms and Data Structures. Step through live
+        visualizer charts synchronized line-by-line with idiomatic Go, Java, and C# source code,
+        with tactile sound feedback and local progress tracking.
       </p>
 
       <div class="hero-actions">
         {#if resumeLesson}
           <button
             class="btn-primary"
-            onclick={() => onOpenLesson(resumeLesson.moduleId, resumeLesson.id)}
+            onclick={() => {
+              soundEngine.playClick();
+              onOpenLesson(resumeLesson.moduleId, resumeLesson.id);
+            }}
           >
             Continue: {resumeLesson.title} →
           </button>
         {:else}
-          <button class="btn-primary" onclick={() => onOpenModule('algorithms')}>
-            Start with Algorithms →
+          <button
+            class="btn-primary"
+            onclick={() => {
+              soundEngine.playClick();
+              onOpenModule('algorithms');
+            }}
+          >
+            Start Algorithms →
           </button>
         {/if}
-        <button class="btn-secondary" onclick={() => onOpenModule('dsa')}>
-          Explore Data Structures
+        <button
+          class="btn-secondary"
+          onclick={() => {
+            soundEngine.playClick();
+            onOpenModule('dsa');
+          }}
+        >
+          Browse Data Structures
         </button>
       </div>
     </div>
 
-    <aside class="progress-card">
-      <div class="pc-head">
+    <aside class="progress-panel">
+      <div class="pp-top">
         <div>
-          <span class="pc-label">Your Learning Progress</span>
-          <div class="pc-stat">{completedLessons} <small>/ {totalLessons} lessons</small></div>
+          <span class="pp-label">Progress</span>
+          <div class="pp-count tabular-nums">
+            {completedLessons}<span>/{totalLessons}</span>
+          </div>
         </div>
-        <span class="pc-pct">{progressPct}%</span>
+        <span class="pp-pct tabular-nums">{progressPct}%</span>
       </div>
 
-      <div class="pc-bar-track">
-        <div class="pc-bar-fill" style="width: {progressPct}%"></div>
+      <div class="pp-track">
+        <div class="pp-fill" style="width: {progressPct}%"></div>
       </div>
 
-      <div class="pc-levels">
+      <div class="pp-levels">
         {#each ['basic', 'intermediate', 'advanced'] as lvl}
           {@const lvlLessons = ALL_LESSONS.filter((l) => l.level === lvl)}
           {@const lvlDone = lvlLessons.filter((l) => progressStore.isCompleted(l.moduleId, l.id)).length}
-          <div class="pc-lvl-row">
-            <span class="lvl-name">{lvl}</span>
-            <span class="lvl-count">{lvlDone}/{lvlLessons.length}</span>
+          <div class="pp-lvl">
+            <span class="lvl-k">{lvl}</span>
+            <span class="lvl-v tabular-nums">{lvlDone}/{lvlLessons.length}</span>
           </div>
         {/each}
       </div>
 
-      <div class="pc-foot">
+      <div class="pp-foot">
         <span class="save-mode">
-          {progressStore.persistenceMode === 'desktop' ? 'Saved locally on disk' : 'Browser preview storage'}
+          {progressStore.persistenceMode === 'desktop' ? 'Saved on disk' : 'Browser storage'}
         </span>
         <button class="reset-btn" onclick={handleReset}>
-          {confirmReset ? 'Click again to confirm' : 'Reset progress'}
+          {confirmReset ? 'Click again to reset' : 'Reset progress'}
         </button>
       </div>
     </aside>
   </section>
 
   <section class="modules-section">
-    <div class="sec-header">
-      <div>
-        <h2>Learning Modules</h2>
-        <p>Structured tracks from Basic foundations to Advanced optimizations—built to expand with new modules.</p>
-      </div>
+    <div class="sec-head">
+      <h2>Learning Modules</h2>
+      <p>Structured progression from Basic fundamentals to Advanced algorithms—built to expand with new modules.</p>
     </div>
 
     <div class="modules-grid">
-      {#each MODULES as mod}
+      {#each MODULES as mod, idx}
         {@const lessons = getLessonsForModule(mod.id)}
         {@const done = progressStore.countCompletedForModule(
           mod.id,
@@ -127,21 +144,19 @@
         {@const interCount = lessons.filter((l) => l.level === 'intermediate').length}
         {@const advCount = lessons.filter((l) => l.level === 'advanced').length}
 
-        <article
-          class="module-card"
-          class:is-soon={mod.status === 'coming-soon'}
-          style="--mod-accent: {mod.accent}"
-        >
-          <div class="mc-top">
-            <span class="mc-badge" class:soon={mod.status === 'coming-soon'}>{mod.badge}</span>
-            {#if mod.status === 'available'}
-              <span class="mc-done">{done}/{lessons.length} completed</span>
-            {/if}
+        <article class="module-card" class:is-soon={mod.status === 'coming-soon'}>
+          <div class="mc-header">
+            <span class="mc-index tabular-nums">{String(idx + 1).padStart(2, '0')}</span>
+            <span class="mc-badge" class:is-solid={mod.status === 'available'}>
+              {mod.badge}
+            </span>
           </div>
 
-          <h3>{mod.title}</h3>
-          <p class="mc-sub">{mod.subtitle}</p>
-          <p class="mc-desc">{mod.description}</p>
+          <div class="mc-body">
+            <h3>{mod.title}</h3>
+            <p class="mc-sub">{mod.subtitle}</p>
+            <p class="mc-desc">{mod.description}</p>
+          </div>
 
           <div class="mc-tags">
             {#each mod.tags as tag}
@@ -150,23 +165,27 @@
           </div>
 
           {#if mod.status === 'available'}
-            <div class="mc-level-pills">
-              <span>Basic ({basicCount})</span>
-              <span>Intermediate ({interCount})</span>
-              <span>Advanced ({advCount})</span>
-            </div>
-
-            <div class="mc-progress">
+            <div class="mc-footer">
+              <div class="mc-stats tabular-nums">
+                <span>Basic {basicCount} · Inter {interCount} · Adv {advCount}</span>
+                <strong>{done}/{lessons.length} done</strong>
+              </div>
               <div class="mc-bar">
                 <div class="mc-bar-fill" style="width: {modPct}%"></div>
               </div>
-              <button class="mc-open-btn" onclick={() => onOpenModule(mod.id)}>
+              <button
+                class="mc-open-btn"
+                onclick={() => {
+                  soundEngine.playClick();
+                  onOpenModule(mod.id);
+                }}
+              >
                 Open Module →
               </button>
             </div>
           {:else}
             <div class="mc-planned">
-              <span class="planned-label">Planned Topics:</span>
+              <span class="planned-title">Planned Curriculum</span>
               <ul>
                 {#each mod.plannedTopics ?? [] as topic}
                   <li>{topic}</li>
@@ -182,206 +201,209 @@
 
 <style>
   .home-page {
-    max-width: 1220px;
+    width: 100%;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 28px 26px 48px;
+    padding: 32px 24px 56px;
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 36px;
   }
 
-  .hero-card {
+  .hero-grid {
     display: grid;
-    grid-template-columns: 1.55fr 1fr;
-    gap: 24px;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 20px;
+  }
+
+  .hero-main,
+  .progress-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
     padding: 28px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.74));
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    box-shadow: 0 20px 44px rgba(2, 6, 23, 0.45);
   }
 
-  .hero-eyebrow {
+  .hero-main {
     display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hero-kicker {
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .eyebrow-pill {
+    gap: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.16);
-    color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.32);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 14px;
   }
 
-  .eyebrow-langs {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #a78bfa;
+  .dot-sep {
+    opacity: 0.5;
   }
 
   .hero-title {
-    margin: 0 0 10px;
-    font-size: 2.35rem;
-    font-weight: 850;
-    letter-spacing: -0.03em;
-    background: linear-gradient(90deg, #f8fafc 0%, #93c5fd 55%, #c4b5fd 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    margin: 0 0 12px;
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: var(--text);
   }
 
   .hero-desc {
-    margin: 0 0 22px;
-    color: #cbd5e1;
+    margin: 0 0 24px;
+    color: var(--text-secondary);
     line-height: 1.62;
-    font-size: 0.96rem;
-    max-width: 650px;
+    font-size: 0.95rem;
+    max-width: 620px;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
   }
 
   .btn-primary,
   .btn-secondary {
     padding: 10px 18px;
-    border-radius: 10px;
-    font-weight: 700;
-    font-size: 0.88rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.86rem;
     cursor: pointer;
-    transition: transform 0.15s ease, filter 0.15s ease, background 0.15s ease;
+    transition: all 0.14s ease;
   }
 
   .btn-primary {
-    border: none;
-    background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
-    color: #061020;
-    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.28);
+    border: 1px solid var(--btn-primary-bg);
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
   }
 
   .btn-primary:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.06);
+    opacity: 0.88;
   }
 
   .btn-secondary {
-    background: rgba(30, 41, 59, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    color: #e2e8f0;
+    background: var(--btn-secondary-bg);
+    border: 1px solid var(--border-strong);
+    color: var(--btn-secondary-fg);
   }
 
   .btn-secondary:hover {
-    background: rgba(51, 65, 85, 0.85);
+    background: var(--surface-hover);
   }
 
-  .progress-card {
-    background: rgba(9, 13, 24, 0.72);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    border-radius: 14px;
-    padding: 18px 20px;
+  .progress-panel {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 14px;
+    gap: 16px;
+    background: var(--bg-subtle);
   }
 
-  .pc-head {
+  .pp-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
   }
 
-  .pc-label {
-    font-size: 0.76rem;
+  .pp-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #94a3b8;
-    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 600;
   }
 
-  .pc-stat {
-    font-size: 1.65rem;
+  .pp-count {
+    font-size: 2rem;
     font-weight: 800;
-    color: #f8fafc;
+    letter-spacing: -0.03em;
+    color: var(--text);
     margin-top: 2px;
   }
 
-  .pc-stat small {
-    font-size: 0.88rem;
-    color: #94a3b8;
+  .pp-count span {
+    font-size: 1rem;
+    color: var(--text-muted);
     font-weight: 500;
   }
 
-  .pc-pct {
-    font-size: 1.1rem;
-    font-weight: 800;
-    color: #34d399;
+  .pp-pct {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
   }
 
-  .pc-bar-track {
+  .pp-track {
     width: 100%;
-    height: 9px;
+    height: 6px;
     border-radius: 999px;
-    background: rgba(51, 65, 85, 0.7);
+    background: var(--border);
     overflow: hidden;
   }
 
-  .pc-bar-fill {
+  .pp-fill {
     height: 100%;
+    background: var(--text);
     border-radius: 999px;
-    background: linear-gradient(90deg, #38bdf8, #34d399);
-    transition: width 0.3s ease;
+    transition: width 0.28s ease;
   }
 
-  .pc-levels {
+  .pp-levels {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
   }
 
-  .pc-lvl-row {
-    background: rgba(30, 41, 59, 0.6);
-    border: 1px solid rgba(148, 163, 184, 0.14);
+  .pp-lvl {
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 7px 10px;
+    padding: 8px 10px;
     display: flex;
     flex-direction: column;
     gap: 2px;
   }
 
-  .lvl-name {
-    font-size: 0.7rem;
+  .lvl-k {
+    font-size: 0.69rem;
     text-transform: capitalize;
-    color: #94a3b8;
+    color: var(--text-muted);
   }
 
-  .lvl-count {
+  .lvl-v {
     font-size: 0.86rem;
     font-weight: 700;
-    color: #e2e8f0;
+    color: var(--text);
   }
 
-  .pc-foot {
+  .pp-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-size: 0.74rem;
-    color: #64748b;
+    color: var(--text-muted);
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
   }
 
   .reset-btn {
     background: none;
     border: none;
-    color: #94a3b8;
+    color: var(--text-secondary);
     font-size: 0.74rem;
     cursor: pointer;
     text-decoration: underline;
@@ -389,183 +411,189 @@
   }
 
   .reset-btn:hover {
-    color: #fda4af;
+    color: var(--text);
   }
 
-  .sec-header h2 {
+  .sec-head h2 {
     margin: 0 0 4px;
-    font-size: 1.35rem;
-    font-weight: 800;
-    color: #f8fafc;
+    font-size: 1.28rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: var(--text);
   }
 
-  .sec-header p {
+  .sec-head p {
     margin: 0;
-    color: #94a3b8;
-    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
   }
 
   .modules-grid {
     margin-top: 16px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+    gap: 16px;
   }
 
   .module-card {
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-top: 3px solid var(--mod-accent);
-    border-radius: 15px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
     padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    gap: 14px;
+    transition: border-color 0.15s ease, transform 0.15s ease;
   }
 
   .module-card:not(.is-soon):hover {
+    border-color: var(--border-strong);
     transform: translateY(-2px);
-    box-shadow: 0 14px 30px rgba(2, 6, 23, 0.4);
   }
 
   .module-card.is-soon {
-    opacity: 0.78;
+    background: var(--bg-subtle);
     border-style: dashed;
-    border-top-style: solid;
+    opacity: 0.84;
   }
 
-  .mc-top {
+  .mc-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
 
-  .mc-badge {
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--mod-accent) 18%, transparent);
-    color: var(--mod-accent);
-  }
-
-  .mc-badge.soon {
-    background: rgba(148, 163, 184, 0.16);
-    color: #cbd5e1;
-  }
-
-  .mc-done {
+  .mc-index {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.76rem;
     font-weight: 700;
-    color: #34d399;
+    color: var(--text-muted);
   }
 
-  .module-card h3 {
-    margin: 2px 0 0;
-    font-size: 1.22rem;
-    font-weight: 800;
-    color: #f8fafc;
+  .mc-badge {
+    font-size: 0.69rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    background: var(--surface-2);
+  }
+
+  .mc-badge.is-solid {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: var(--btn-primary-bg);
+  }
+
+  .mc-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .mc-body h3 {
+    margin: 0;
+    font-size: 1.16rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: var(--text);
   }
 
   .mc-sub {
     margin: 0;
-    font-size: 0.83rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    color: var(--mod-accent);
+    color: var(--text-secondary);
   }
 
   .mc-desc {
-    margin: 0;
-    font-size: 0.86rem;
-    line-height: 1.55;
-    color: #94a3b8;
-    flex: 1;
+    margin: 4px 0 0;
+    font-size: 0.84rem;
+    line-height: 1.52;
+    color: var(--text-muted);
   }
 
   .mc-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 4px;
   }
 
   .mc-tag {
-    font-size: 0.71rem;
+    font-size: 0.7rem;
     padding: 3px 8px;
     border-radius: 6px;
-    background: rgba(30, 41, 59, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    color: #cbd5e1;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
   }
 
-  .mc-level-pills {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    font-size: 0.73rem;
-    color: #94a3b8;
-    margin-top: 2px;
-  }
-
-  .mc-level-pills span {
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    border-radius: 6px;
-    padding: 3px 8px;
-  }
-
-  .mc-progress {
-    margin-top: 6px;
+  .mc-footer {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mc-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .mc-stats strong {
+    color: var(--text);
   }
 
   .mc-bar {
-    height: 6px;
+    height: 4px;
     border-radius: 999px;
-    background: rgba(51, 65, 85, 0.75);
+    background: var(--border);
     overflow: hidden;
   }
 
   .mc-bar-fill {
     height: 100%;
-    background: var(--mod-accent);
+    background: var(--text);
     border-radius: 999px;
-    transition: width 0.3s ease;
+    transition: width 0.28s ease;
   }
 
   .mc-open-btn {
     width: 100%;
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: 1px solid color-mix(in srgb, var(--mod-accent) 45%, transparent);
-    background: color-mix(in srgb, var(--mod-accent) 16%, transparent);
-    color: #f8fafc;
-    font-weight: 700;
-    font-size: 0.86rem;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.84rem;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.14s ease;
   }
 
   .mc-open-btn:hover {
-    background: color-mix(in srgb, var(--mod-accent) 28%, transparent);
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: var(--btn-primary-bg);
   }
 
   .mc-planned {
-    margin-top: 4px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: rgba(30, 41, 59, 0.45);
-    border: 1px solid rgba(148, 163, 184, 0.12);
-    font-size: 0.78rem;
-    color: #94a3b8;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.77rem;
+    color: var(--text-muted);
   }
 
-  .planned-label {
-    font-weight: 700;
-    color: #cbd5e1;
+  .planned-title {
+    font-weight: 600;
+    color: var(--text-secondary);
   }
 
   .mc-planned ul {
@@ -577,7 +605,7 @@
   }
 
   @media (max-width: 900px) {
-    .hero-card {
+    .hero-grid {
       grid-template-columns: 1fr;
     }
   }

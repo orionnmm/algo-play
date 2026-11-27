@@ -109,9 +109,9 @@
   .viz-subbanner {
     align-self: center;
     font-size: 0.78rem;
-    color: #93c5fd;
+    color: #38bdf8;
     background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.25);
+    border: 1px solid rgba(56, 189, 248, 0.3);
     border-radius: 999px;
     padding: 3px 12px;
   }
@@ -171,7 +171,7 @@
   .bar-idx {
     margin-top: 6px;
     font-size: 0.7rem;
-    color: #8b9bb4;
+    color: var(--viz-label);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
@@ -195,9 +195,12 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     padding: 1px 5px;
     border-radius: 4px;
-    background: rgba(56, 189, 248, 0.22);
-    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.18);
+    color: #0284c7;
     border: 1px solid rgba(56, 189, 248, 0.45);
+  }
+  :global([data-theme='dark']) .ptr-tag {
+    color: #7dd3fc;
   }
 
   /* State Colors */
@@ -261,8 +264,8 @@
     width: 54px;
     height: 54px;
     border-radius: 10px;
-    background: rgba(30, 41, 59, 0.9);
-    border: 1.5px solid rgba(148, 163, 184, 0.35);
+    background: var(--viz-node-bg);
+    border: 1.5px solid var(--viz-node-border);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -272,7 +275,16 @@
   .cell-val {
     font-size: 1rem;
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--viz-node-text);
+  }
+
+  .is-comparing .cell-val,
+  .is-swapping .cell-val,
+  .is-pivot .cell-val,
+  .is-active .cell-val,
+  .is-sorted .cell-val,
+  .is-found .cell-val {
+    color: #ffffff;
   }
 
   .aux-strip {
@@ -281,15 +293,15 @@
     justify-content: center;
     gap: 8px;
     flex-wrap: wrap;
-    background: rgba(15, 23, 42, 0.7);
-    border: 1px dashed rgba(148, 163, 184, 0.28);
+    background: var(--viz-strip-bg);
+    border: 1px dashed var(--viz-node-border);
     border-radius: 10px;
     padding: 8px 12px;
   }
 
   .aux-label {
     font-size: 0.74rem;
-    color: #94a3b8;
+    color: var(--viz-label);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
@@ -304,15 +316,16 @@
     font-weight: 600;
     padding: 3px 8px;
     border-radius: 6px;
-    background: rgba(51, 65, 85, 0.8);
-    color: #e2e8f0;
+    background: var(--viz-node-bg);
+    border: 1px solid var(--viz-node-border);
+    color: var(--viz-node-text);
     display: inline-flex;
     align-items: center;
     gap: 4px;
   }
 
   .aux-cell small {
-    color: #94a3b8;
+    color: var(--viz-label);
     font-size: 0.65rem;
   }
 
@@ -322,7 +335,7 @@
     flex-wrap: wrap;
     gap: 14px;
     font-size: 0.73rem;
-    color: #94a3b8;
+    color: var(--viz-label);
   }
 
   .viz-legend span {

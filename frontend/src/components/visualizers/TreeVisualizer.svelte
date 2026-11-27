@@ -130,7 +130,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #94a3b8;
+    color: var(--viz-label);
     font-size: 0.9rem;
   }
 
@@ -142,49 +142,55 @@
   }
 
   .tree-edge {
-    stroke: rgba(148, 163, 184, 0.38);
+    stroke: var(--viz-edge);
     stroke-width: 2.2;
     transition: stroke 0.2s ease;
   }
 
   .tree-edge.is-active {
-    stroke: #38bdf8;
+    stroke: #3b82f6;
     stroke-width: 3;
   }
 
   .tree-node circle {
-    fill: #1e293b;
-    stroke: rgba(148, 163, 184, 0.55);
+    fill: var(--viz-node-bg);
+    stroke: var(--viz-node-border);
     stroke-width: 2;
     transition: all 0.2s ease;
   }
 
   .tree-node text {
-    fill: #f8fafc;
+    fill: var(--viz-node-text);
     font-size: 13px;
     font-weight: 700;
     pointer-events: none;
   }
 
   .tree-node.is-visited circle {
-    fill: #1e3a5f;
-    stroke: #38bdf8;
+    fill: #1d4ed8;
+    stroke: #60a5fa;
+  }
+  .tree-node.is-visited text,
+  .tree-node.is-active text,
+  .tree-node.is-swapped text,
+  .tree-node.is-found text {
+    fill: #ffffff;
   }
 
   .tree-node.is-active circle {
-    fill: #78350f;
-    stroke: #f59e0b;
+    fill: #d97706;
+    stroke: #fbbf24;
     stroke-width: 2.8;
   }
 
   .tree-node.is-swapped circle {
-    fill: #881337;
+    fill: #e11d48;
     stroke: #fb7185;
     stroke-width: 2.8;
   }
 
   .tree-node.is-found circle {
-    fill: #064e3b;
+    fill: #059669;
     stroke: #34d399;
     stroke-width: 2.8;
   }
@@ -197,18 +203,18 @@
     gap: 10px;
     padding: 8px 12px;
     border-radius: 10px;
-    background: rgba(15, 23, 42, 0.7);
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: var(--viz-strip-bg);
+    border: 1px solid var(--viz-node-border);
   }
 
   .heap-arr-label {
     font-size: 0.74rem;
-    color: #94a3b8;
+    color: var(--viz-label);
   }
 
   .heap-empty {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: #64748b;
+    color: var(--viz-label);
     font-size: 0.8rem;
   }
 
@@ -224,23 +230,23 @@
     align-items: center;
     padding: 5px 10px;
     border-radius: 7px;
-    background: rgba(30, 41, 59, 0.9);
-    border: 1.5px solid rgba(148, 163, 184, 0.35);
+    background: var(--viz-node-bg);
+    border: 1.5px solid var(--viz-node-border);
   }
 
-  .heap-cell.is-active { border-color: #f59e0b; background: rgba(120, 53, 15, 0.65); }
-  .heap-cell.is-swapped { border-color: #fb7185; background: rgba(136, 19, 55, 0.65); }
-  .heap-cell.is-found { border-color: #34d399; background: rgba(6, 78, 59, 0.65); }
+  .heap-cell.is-active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.22); }
+  .heap-cell.is-swapped { border-color: #fb7185; background: rgba(244, 63, 94, 0.22); }
+  .heap-cell.is-found { border-color: #34d399; background: rgba(16, 185, 129, 0.22); }
 
   .hc-val {
     font-size: 0.85rem;
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--viz-node-text);
   }
 
   .hc-idx {
     font-size: 0.65rem;
-    color: #94a3b8;
+    color: var(--viz-label);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 </style>

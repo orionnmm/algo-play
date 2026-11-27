@@ -49,10 +49,11 @@
     font-size: 0.78rem;
     padding: 5px 12px;
     border-radius: 999px;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    color: #7dd3fc;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #2563eb;
   }
+  :global([data-theme='dark']) .hash-calc-pill { color: #93c5fd; }
 
   .buckets-list {
     display: flex;
@@ -66,29 +67,29 @@
     gap: 12px;
     padding: 8px 12px;
     border-radius: 10px;
-    background: rgba(15, 23, 42, 0.65);
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: var(--viz-strip-bg);
+    border: 1px solid var(--viz-node-border);
     transition: all 0.2s ease;
   }
 
   .bucket-row.is-active {
-    border-color: rgba(56, 189, 248, 0.65);
-    background: rgba(30, 58, 138, 0.25);
+    border-color: #3b82f6;
+    background: rgba(59, 130, 246, 0.12);
   }
 
   .bucket-idx {
     width: 34px;
     height: 30px;
     border-radius: 7px;
-    background: rgba(30, 41, 59, 0.95);
-    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: var(--viz-node-bg);
+    border: 1px solid var(--viz-node-border);
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.78rem;
     font-weight: 700;
-    color: #cbd5e1;
+    color: var(--viz-node-text);
     flex-shrink: 0;
   }
 
@@ -101,12 +102,12 @@
 
   .chain-empty {
     font-size: 0.76rem;
-    color: #64748b;
+    color: var(--viz-label);
     font-style: italic;
   }
 
   .chain-arrow {
-    color: #64748b;
+    color: var(--viz-label);
     font-weight: 700;
   }
 
@@ -116,25 +117,25 @@
     gap: 5px;
     padding: 5px 10px;
     border-radius: 8px;
-    background: rgba(30, 41, 59, 0.95);
-    border: 1.5px solid rgba(148, 163, 184, 0.35);
+    background: var(--viz-node-bg);
+    border: 1.5px solid var(--viz-node-border);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.8rem;
   }
 
   .entry-chip.state-inserted,
   .entry-chip.state-found {
-    border-color: #34d399;
-    background: rgba(6, 78, 59, 0.65);
-    box-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.2);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
   }
 
   .entry-chip.state-active {
     border-color: #f59e0b;
-    background: rgba(120, 53, 15, 0.65);
+    background: rgba(245, 158, 11, 0.2);
   }
 
-  .e-key { color: #93c5fd; font-weight: 700; }
-  .e-sep { color: #64748b; }
-  .e-val { color: #f8fafc; font-weight: 700; }
+  .e-key { color: #3b82f6; font-weight: 700; }
+  .e-sep { color: var(--viz-label); }
+  .e-val { color: var(--viz-node-text); font-weight: 700; }
 </style>
