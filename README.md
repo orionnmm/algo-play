@@ -1,59 +1,68 @@
-# Welcome to Your New Wails3 Project!
+# AlgoPlay
 
-Congratulations on generating your Wails3 application! This README will guide you through the next steps to get your project up and running.
+An interactive cross-platform desktop studio for learning **Algorithms** and **Data Structures (DSA)** with live visualizer charts synchronized line-by-line with **Go**, **Java**, and **C#** sample source code.
 
-## Getting Started
+---
 
-1. Navigate to your project directory in the terminal.
+## Download
 
-2. To run your application in development mode, use the following command:
+Get the latest desktop build for **macOS**, **Windows**, or **Linux** from the GitHub Releases page:
 
-   ```
-   wails3 dev
-   ```
+- **All Releases:** [https://github.com/orionnmm/algo-play/releases/latest](https://github.com/orionnmm/algo-play/releases/latest)
 
-   This will start your application and enable hot-reloading for both frontend and backend changes.
+### Direct Downloads (`latest` release)
 
-3. To build your application for production, use:
+| Platform | Package | Link |
+| --- | --- | --- |
+| **macOS** (Apple Silicon + Intel) | Universal Disk Image (`.dmg`) | [AlgoPlay-macOS-universal.dmg](https://github.com/orionnmm/algo-play/releases/latest/download/AlgoPlay-macOS-universal.dmg) |
+| **macOS** (Apple Silicon + Intel) | App Archive (`.zip`) | [AlgoPlay-macOS-universal.zip](https://github.com/orionnmm/algo-play/releases/latest/download/AlgoPlay-macOS-universal.zip) |
+| **Windows** (`amd64` + `arm64`) | Installer (`.exe`) | [algo-play-amd64_arm64-installer.exe](https://github.com/orionnmm/algo-play/releases/latest/download/algo-play-amd64_arm64-installer.exe) |
+| **Windows** (`amd64`) | Portable (`.zip`) | [AlgoPlay-windows-amd64.zip](https://github.com/orionnmm/algo-play/releases/latest/download/AlgoPlay-windows-amd64.zip) |
+| **Windows** (`arm64`) | Portable (`.zip`) | [AlgoPlay-windows-arm64.zip](https://github.com/orionnmm/algo-play/releases/latest/download/AlgoPlay-windows-arm64.zip) |
+| **Linux** (`amd64`) | Tarball (`.tar.gz`) | [AlgoPlay-linux-amd64.tar.gz](https://github.com/orionnmm/algo-play/releases/latest/download/AlgoPlay-linux-amd64.tar.gz) |
+| **Linux** (Debian / Ubuntu / Fedora) | `.deb` & `.rpm` packages | [Browse Release Assets](https://github.com/orionnmm/algo-play/releases/latest) |
 
-   ```
-   wails3 build
-   ```
+> **Platform Notes**
+> - **macOS:** If Gatekeeper warns on first launch for an ad-hoc signed build, right-click `AlgoPlay.app` → **Open** (or allow it in *System Settings → Privacy & Security*).
+> - **Windows:** Requires WebView2 (preinstalled on Windows 10/11; the NSIS installer includes the WebView2 bootstrapper).
+> - **Linux:** Requires GTK4 and WebKitGTK 6.0 (`libgtk-4-1` and `libwebkitgtk-6.0-4` on Ubuntu 24.04+/Debian 13+, or `gtk4` and `webkitgtk6.0` on Fedora/Arch).
 
-   This will create a production-ready executable in the `build` directory.
+---
 
-## Exploring Wails3 Features
+## Features
 
-Now that you have your project set up, it's time to explore the features that Wails3 offers:
+- **4 Structured Learning Modules (Basic → Intermediate → Advanced):**
+  - **Algorithms:** Bubble, Selection, Insertion, Counting, Merge, Quick, Heap Sort, Linear/Binary Search, Sliding Window, Dutch National Flag.
+  - **Data Structures:** Arrays & Two Pointers, Stack (LIFO), Queue (FIFO), Valid Parentheses, Singly Linked List, Reverse Linked List, Hash Table, Binary Tree Traversals, BST, Binary Min-Heap.
+  - **Graph Theory:** BFS & DFS Traversal, Topological Sort (Kahn's BFS), Dijkstra's Shortest Path.
+  - **Dynamic Programming:** Climbing Stairs, Coin Change, House Robber, Longest Increasing Subsequence (LIS).
+- **Line-to-Chart Synchronization:** Step forward/backward or click any executed line (`×N`) in **Go**, **Java**, or **C#** to jump directly to its effect on the chart.
+- **Topic Documentation:** Dedicated *What is it?*, *How it works*, *When to use*, and *Watch out* notes below each workspace.
+- **Monochrome Light & Dark Themes:** 2D tactile programmer UI with full code syntax colors and vivid visualizer state colors.
+- **Sound Effects & Local Progress:** Offline Web Audio API feedback with mute toggle and disk-persisted progress (`progress.json`).
 
-1. **Check out the examples**: The best way to learn is by example. Visit the `examples` directory in the `v3/examples` directory to see various sample applications.
+---
 
-2. **Run an example**: To run any of the examples, navigate to the example's directory and use:
+## Build From Source
 
-   ```
-   go run .
-   ```
+### Prerequisites
+- Go `1.26+`
+- Node.js `20+` & npm
+- [Wails v3 CLI](https://v3.wails.io/) (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`)
 
-   Note: Some examples may be under development during the alpha phase.
+### Development & Local Build
+```bash
+# 1. Build frontend
+cd frontend && npm install && npm run check && npm run build && cd ..
 
-3. **Explore the documentation**: Visit the [Wails3 documentation](https://v3.wails.io/) for in-depth guides and API references.
+# 2. Run Go tests and build binary
+go test -v ./...
+go build -tags production -trimpath -buildvcs=false -ldflags="-w -s" -o bin/algo-play
+```
 
-4. **Join the community**: Have questions or want to share your progress? Join the [Wails Discord](https://discord.gg/JDdSxwjhGf) or visit the [Wails discussions on GitHub](https://github.com/wailsapp/wails/discussions).
-
-## Project Structure
-
-Take a moment to familiarize yourself with your project structure:
-
-- `frontend/`: Contains your frontend code (HTML, CSS, JavaScript/TypeScript)
-- `main.go`: The entry point of your Go backend
-- `app.go`: Define your application structure and methods here
-- `wails.json`: Configuration file for your Wails project
-
-## Next Steps
-
-1. Modify the frontend in the `frontend/` directory to create your desired UI.
-2. Add backend functionality in `main.go`.
-3. Use `wails3 dev` to see your changes in real-time.
-4. When ready, build your application with `wails3 build`.
-
-Happy coding with Wails3! If you encounter any issues or have questions, don't hesitate to consult the documentation or reach out to the Wails community.
+### Multi-Platform Packaging
+- **macOS Universal + Windows (`amd64` & `arm64`)** from macOS:
+  ```bash
+  ./scripts/build-dist.sh
+  ```
+- **Automated Releases (macOS, Windows, Linux):** Push a version tag (e.g. `git tag v0.1.1 && git push origin v0.1.1`) to trigger [`.github/workflows/release.yml`](.github/workflows/release.yml).
