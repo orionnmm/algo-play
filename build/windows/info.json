@@ -5,11 +5,11 @@
 	"info": {
 		"0409": {
 			"ProductVersion": "0.1.0",
-			"CompanyName": "My Company",
-			"FileDescription": "A algo-play application",
-			"LegalCopyright": "© 2026, My Company",
-			"ProductName": "My Product",
-			"Comments": "This is a comment"
+			"CompanyName": "Orion",
+			"FileDescription": "AlgoPlay — Algorithm & DSA Studio",
+			"LegalCopyright": "© 2026, Orion",
+			"ProductName": "AlgoPlay",
+			"Comments": "Interactive DSA & Algorithm Studio"
 		}
 	}
 }
