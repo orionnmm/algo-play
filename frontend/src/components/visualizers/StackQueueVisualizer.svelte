@@ -117,7 +117,7 @@
     display: flex;
     flex-direction: column;
     gap: 7px;
-    width: 220px;
+    width: min(220px, 100%);
     padding: 12px;
     border-left: 2px solid var(--viz-node-border);
     border-right: 2px solid var(--viz-node-border);
@@ -189,11 +189,11 @@
     width: 100%;
     overflow-x: auto;
     display: flex;
-    justify-content: center;
     padding: 12px 4px;
   }
 
   .queue-belt {
+    margin: 0 auto;
     display: flex;
     align-items: flex-end;
     gap: 10px;

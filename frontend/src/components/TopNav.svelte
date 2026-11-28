@@ -90,60 +90,62 @@
       {/each}
     </div>
 
-    <button
-      class="btn-2d-icon"
-      onclick={() => void progressStore.toggleSound()}
-      title={progressStore.soundMuted ? 'Unmute audio' : 'Mute audio'}
-      aria-label={progressStore.soundMuted ? 'Unmute audio' : 'Mute audio'}
-    >
-      {#if progressStore.soundMuted}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-          <line x1="23" y1="9" x2="17" y2="15" />
-          <line x1="17" y1="9" x2="23" y2="15" />
-        </svg>
-      {:else}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-        </svg>
-      {/if}
-    </button>
+    <div class="nav-tools">
+      <button
+        class="btn-2d-icon"
+        onclick={() => void progressStore.toggleSound()}
+        title={progressStore.soundMuted ? 'Unmute audio' : 'Mute audio'}
+        aria-label={progressStore.soundMuted ? 'Unmute audio' : 'Mute audio'}
+      >
+        {#if progressStore.soundMuted}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        {:else}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+        {/if}
+      </button>
 
-    <button
-      class="btn-2d-icon"
-      onclick={() => {
-        soundEngine.playClick();
-        void progressStore.toggleTheme();
-      }}
-      title={progressStore.theme === 'dark' ? 'Light theme' : 'Dark theme'}
-      aria-label={progressStore.theme === 'dark' ? 'Light theme' : 'Dark theme'}
-    >
-      {#if progressStore.theme === 'dark'}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
-      {:else}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-        </svg>
-      {/if}
-    </button>
+      <button
+        class="btn-2d-icon"
+        onclick={() => {
+          soundEngine.playClick();
+          void progressStore.toggleTheme();
+        }}
+        title={progressStore.theme === 'dark' ? 'Light theme' : 'Dark theme'}
+        aria-label={progressStore.theme === 'dark' ? 'Light theme' : 'Dark theme'}
+      >
+        {#if progressStore.theme === 'dark'}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        {:else}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        {/if}
+      </button>
 
-    <button
-      class="about-btn"
-      class:is-active={isAbout}
-      onclick={() => {
-        soundEngine.playClick();
-        onNavigateAbout();
-      }}
-      title="About AlgoPlay"
-    >
-      about
-    </button>
+      <button
+        class="about-btn"
+        class:is-active={isAbout}
+        onclick={() => {
+          soundEngine.playClick();
+          onNavigateAbout();
+        }}
+        title="About AlgoPlay"
+      >
+        about
+      </button>
 
-    <div class="stat-2d tabular-nums">{completedCount}/{totalCount}</div>
+      <div class="stat-2d tabular-nums">{completedCount}/{totalCount}</div>
+    </div>
   </div>
 </header>
 
@@ -152,12 +154,12 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    height: 50px;
-    padding: 0 20px 0 86px;
+    min-height: 50px;
+    padding: 8px 20px 8px 86px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
     background: var(--nav-bg);
     border-bottom: 1.5px solid var(--border);
     --wails-draggable: drag;
@@ -167,12 +169,21 @@
     padding-left: 20px;
   }
 
-  .nav-left,
-  .nav-right {
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .nav-right,
+  .nav-tools {
     display: flex;
     align-items: center;
     gap: 8px;
-    min-width: 0;
+    flex-shrink: 0;
   }
 
   button,
@@ -192,6 +203,7 @@
     cursor: pointer;
     padding: 4px 6px;
     border-radius: 3px;
+    flex-shrink: 0;
   }
 
   .brand-btn:hover {
@@ -208,6 +220,7 @@
     align-items: center;
     justify-content: center;
     padding: 3px;
+    flex-shrink: 0;
   }
 
   .brand-mark svg {
@@ -224,6 +237,7 @@
   .crumb-sep {
     color: var(--text-muted);
     font-size: 0.85rem;
+    flex-shrink: 0;
   }
 
   .crumb-btn {
@@ -236,6 +250,9 @@
     padding: 3px 6px;
     border-radius: 3px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
   }
 
   .crumb-btn:hover {
@@ -250,6 +267,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
   }
 
   .seg-2d {
@@ -345,5 +363,44 @@
     padding: 4px 9px;
     border-radius: 4px;
     white-space: nowrap;
+  }
+
+  @media (max-width: 780px) {
+    .topnav,
+    .topnav.is-browser {
+      padding: 8px 12px;
+      flex-wrap: wrap;
+      row-gap: 8px;
+    }
+
+    .nav-left {
+      flex: 1 1 100%;
+    }
+
+    .nav-right {
+      width: 100%;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-tools {
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 4px 8px;
+      font-size: 0.68rem;
+    }
+
+    .crumb-btn {
+      max-width: 120px;
+      font-size: 0.74rem;
+      padding: 2px 4px;
+    }
+
+    .crumb-current {
+      font-size: 0.74rem;
+    }
   }
 </style>

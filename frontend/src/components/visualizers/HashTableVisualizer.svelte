@@ -45,6 +45,9 @@
 
   .hash-calc-pill {
     align-self: center;
+    max-width: 100%;
+    text-align: center;
+    word-break: break-word;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.78rem;
     padding: 5px 12px;

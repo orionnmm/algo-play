@@ -354,4 +354,41 @@
   .dot-swap { background: #f43f5e; }
   .dot-pivot { background: #a855f7; }
   .dot-sorted { background: #10b981; }
+
+  @media (max-width: 640px) {
+    .bars-stage {
+      height: 185px;
+      gap: 5px;
+      padding: 8px 2px 2px;
+    }
+
+    .bar-fill {
+      padding-top: 4px;
+      border-radius: 5px 5px 3px 3px;
+    }
+
+    .bar-val {
+      font-size: 0.66rem;
+    }
+
+    .bar-idx {
+      font-size: 0.62rem;
+    }
+
+    .cells-stage {
+      gap: 6px;
+      min-height: 140px;
+      padding: 10px 4px;
+    }
+
+    .array-cell {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+    }
+
+    .cell-val {
+      font-size: 0.86rem;
+    }
+  }
 </style>

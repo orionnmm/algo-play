@@ -364,7 +364,7 @@
 
   .lesson-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     gap: 14px;
   }
 
@@ -464,5 +464,34 @@
     font-weight: 700;
     color: var(--text);
     flex-shrink: 0;
+  }
+
+  @media (max-width: 680px) {
+    .mod-page {
+      padding: 16px 14px 40px;
+      gap: 18px;
+    }
+
+    .mod-title-block h1 {
+      font-size: 1.45rem;
+    }
+
+    .mod-stat-card {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .seg-2d {
+      display: flex;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .seg-btn {
+      flex: 1 1 auto;
+      padding: 6px 8px;
+      font-size: 0.68rem;
+      border-bottom: 1px solid var(--border);
+    }
   }
 </style>

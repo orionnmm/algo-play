@@ -286,6 +286,24 @@
   }
 
   @media (max-width: 720px) {
+    .about-page {
+      padding: 16px 14px 40px;
+    }
+
+    .about-hero {
+      padding: 16px;
+      gap: 14px;
+    }
+
+    .icon-frame {
+      width: 64px;
+      height: 64px;
+    }
+
+    .about-head h1 {
+      font-size: 1.35rem;
+    }
+
     .links-grid {
       grid-template-columns: 1fr;
     }

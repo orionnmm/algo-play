@@ -147,4 +147,15 @@
   .c-cur { background: #f59e0b; }
   .c-sub { background: #a78bfa; }
   .c-upd { background: #34d399; }
+
+  @media (max-width: 640px) {
+    .dp-cell {
+      min-width: 48px;
+      padding: 6px 8px;
+    }
+
+    .dp-val {
+      font-size: 0.9rem;
+    }
+  }
 </style>

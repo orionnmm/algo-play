@@ -465,6 +465,26 @@
   }
 
   @media (max-width: 760px) {
+    .home-page {
+      padding: 20px 14px 40px;
+      gap: 24px;
+    }
+
+    .hero-row {
+      padding-bottom: 20px;
+      gap: 16px;
+    }
+
+    .hero-title {
+      font-size: 1.75rem;
+    }
+
+    .progress-box {
+      min-width: 0;
+      width: 100%;
+      flex: 1 1 100%;
+    }
+
     .modules-grid {
       grid-template-columns: 1fr;
     }

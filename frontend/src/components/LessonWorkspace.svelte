@@ -717,6 +717,8 @@
   }
 
   .panel-2d {
+    min-width: 0;
+    width: 100%;
     background: var(--surface);
     border: 1.5px solid var(--border-2d);
     border-radius: 4px;
@@ -758,6 +760,8 @@
 
   .in-2d {
     width: 170px;
+    max-width: 100%;
+    min-width: 0;
     background: var(--surface);
     border: 1.5px solid var(--border-2d);
     border-radius: 4px;
@@ -1137,6 +1141,50 @@
     .docs-grid,
     .doc-meta-grid {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .workspace {
+      padding: 12px 12px 36px;
+      gap: 12px;
+    }
+
+    .ws-title h1 {
+      font-size: 1.12rem;
+    }
+
+    .ws-right {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .viz-pane {
+      padding: 10px;
+    }
+
+    .viz-stage {
+      padding: 10px 8px;
+      min-height: 220px;
+    }
+
+    .in-2d {
+      flex: 1 1 130px;
+      width: auto;
+    }
+
+    .pb-btns {
+      flex-wrap: wrap;
+    }
+
+    .code-scroll {
+      max-height: 360px;
+      font-size: 0.74rem;
+    }
+
+    .docs-grid {
+      padding: 14px;
+      gap: 16px;
     }
   }
 </style>
