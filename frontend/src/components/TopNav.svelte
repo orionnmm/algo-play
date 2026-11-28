@@ -32,7 +32,7 @@
   ];
 </script>
 
-<header class="topnav">
+<header class="topnav" class:is-browser={progressStore.persistenceMode === 'browser'}>
   <div class="nav-left">
     <button
       class="brand-btn"
@@ -161,6 +161,10 @@
     background: var(--nav-bg);
     border-bottom: 1.5px solid var(--border);
     --wails-draggable: drag;
+  }
+
+  .topnav.is-browser {
+    padding-left: 20px;
   }
 
   .nav-left,

@@ -88,6 +88,7 @@ class ProgressStore {
   async setPreferredLanguage(lang: LanguageId): Promise<void> {
     this.data = { ...this.data, preferredLanguage: lang };
     writeLocalFallback(this.data);
+    if (this.persistenceMode === 'browser') return;
     try {
       const res = await ProgressService.SetPreferredLanguage(lang);
       this.data = normalizeProgress(res);
@@ -101,6 +102,7 @@ class ProgressStore {
     this.data = { ...this.data, theme };
     applyThemeAndAudio(this.data);
     writeLocalFallback(this.data);
+    if (this.persistenceMode === 'browser') return;
     try {
       const res = await ProgressService.SetTheme(theme);
       this.data = normalizeProgress(res);
@@ -119,6 +121,7 @@ class ProgressStore {
     applyThemeAndAudio(this.data);
     writeLocalFallback(this.data);
     if (!muted) soundEngine.playClick();
+    if (this.persistenceMode === 'browser') return;
     try {
       const res = await ProgressService.SetSoundMuted(muted);
       this.data = normalizeProgress(res);
@@ -154,6 +157,7 @@ class ProgressStore {
       }
     };
     writeLocalFallback(this.data);
+    if (this.persistenceMode === 'browser') return;
 
     try {
       const res = await ProgressService.RecordLessonVisit(moduleId, lessonId, lastStep, stepsExplored);
@@ -193,6 +197,10 @@ class ProgressStore {
     } else {
       soundEngine.playClick();
     }
+    if (this.persistenceMode === 'browser') {
+      this.saving = false;
+      return;
+    }
 
     try {
       const res = await ProgressService.SetLessonCompleted(moduleId, lessonId, completed);
@@ -213,6 +221,10 @@ class ProgressStore {
       soundMuted: this.soundMuted
     });
     writeLocalFallback(this.data);
+    if (this.persistenceMode === 'browser') {
+      this.saving = false;
+      return;
+    }
     try {
       const res = await ProgressService.ResetProgress();
       this.data = normalizeProgress(res);

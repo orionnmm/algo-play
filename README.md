@@ -4,11 +4,10 @@ An interactive cross-platform desktop studio for learning **Algorithms** and **D
 
 ---
 
-## Download
+## Web Version & Download
 
-Get the latest desktop build for **macOS**, **Windows**, or **Linux** from the GitHub Releases page:
-
-- **All Releases:** [https://github.com/orionnmm/algo-play/releases/latest](https://github.com/orionnmm/algo-play/releases/latest)
+- **Web App (Browser):** [https://orionnmm.github.io/algo-play/](https://orionnmm.github.io/algo-play/) *(progress saved in browser `localStorage`)*
+- **Desktop Releases (macOS, Windows, Linux):** [https://github.com/orionnmm/algo-play/releases/latest](https://github.com/orionnmm/algo-play/releases/latest)
 
 ### Direct Downloads (`latest` release)
 
@@ -68,9 +67,14 @@ gh attestation verify <downloaded-file> --repo orionnmm/algo-play
 # 1. Build frontend
 cd frontend && npm install && npm run check && npm run build && cd ..
 
-# 2. Run Go tests and build binary
+# 2. Run Go tests and build desktop binary
 go test -v ./...
 go build -tags production -trimpath -buildvcs=false -ldflags="-w -s" -o bin/algo-play
+
+# 3. Run locally as a Web App (browser)
+cd frontend && npm run dev
+# Or build a standalone Go HTTP server binary:
+wails3 task build:server && ./bin/algo-play-server
 ```
 
 ### Multi-Platform Packaging

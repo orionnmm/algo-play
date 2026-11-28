@@ -1,4 +1,5 @@
 import { Browser } from '@wailsio/runtime';
+import { progressStore } from '../lib/progressStore.svelte';
 
 export const APP_META = {
   name: 'AlgoPlay',
@@ -13,6 +14,10 @@ export const APP_META = {
 } as const;
 
 export async function openExternalUrl(url: string): Promise<void> {
+  if (progressStore.persistenceMode === 'browser') {
+    window.open(url, '_blank', 'noopener,noreferrer');
+    return;
+  }
   try {
     await Browser.OpenURL(url);
   } catch {

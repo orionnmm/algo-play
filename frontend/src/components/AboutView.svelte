@@ -28,7 +28,7 @@
 
   <section class="panel-2d about-hero">
     <div class="icon-frame">
-      <img src="/appicon.svg" alt="AlgoPlay app icon" class="app-icon-img" />
+      <img src="./appicon.svg" alt="AlgoPlay app icon" class="app-icon-img" />
     </div>
 
     <div class="about-info">
