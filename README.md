@@ -23,10 +23,22 @@ Get the latest desktop build for **macOS**, **Windows**, or **Linux** from the G
 | **Linux** (Arch / Debian / Fedora) | `.pkg.tar.zst`, `.deb`, `.rpm` | [Browse Release Assets](https://github.com/orionnmm/algo-play/releases/latest) |
 
 > **Platform Notes**
-> - **macOS:** If Gatekeeper warns on first launch for an ad-hoc signed build, right-click `AlgoPlay.app` → **Open** (or allow it in *System Settings → Privacy & Security*).
+> - **macOS:** If Gatekeeper warns on first launch for an ad-hoc signed build, right-click `AlgoPlay.app` → **Open** (allow it in *System Settings → Privacy & Security*), or run `xattr -cr /Applications/AlgoPlay.app`.
 > - **Windows:** Requires WebView2 (preinstalled on Windows 10/11; the NSIS installer includes the WebView2 bootstrapper).
 > - **Linux:** Requires GTK4 and WebKitGTK 6.0 (`libgtk-4-1` and `libwebkitgtk-6.0-4` on Ubuntu 24.04+/Debian 13+, `gtk4` and `webkitgtk6.0` on Arch/Fedora).
-> - **Arch Linux / Hyprland:** Download the `.pkg.tar.zst` asset and install with `sudo pacman -U algo-play-*.pkg.tar.zst`, or extract the `.tar.gz` (`tar -xzf AlgoPlay-linux-amd64.tar.gz && ./algo-play`). If WebKit renders a blank window on Hyprland + NVIDIA, launch with `WEBKIT_DISABLE_DMABUF_RENDERER=1 algo-play`. See [`packaging/aur/PKGBUILD`](packaging/aur/PKGBUILD) for AUR publishing (`yay -S algo-play-bin`).
+> - **Arch Linux / Hyprland:** Install the `.pkg.tar.zst` asset from [Releases](https://github.com/orionnmm/algo-play/releases/latest) with `sudo pacman -U algo-play-*.pkg.tar.zst`, or install directly from the repo PKGBUILD (`git clone --depth 1 https://github.com/orionnmm/algo-play.git && cd algo-play/packaging/aur && makepkg -si`). If WebKit renders a blank window on Hyprland + NVIDIA, launch with `WEBKIT_DISABLE_DMABUF_RENDERER=1 algo-play`.
+
+### Verify Downloads (Free Checksums & Build Provenance)
+
+Every tagged release includes `SHA256SUMS.txt` and GitHub SLSA build provenance attestations:
+
+```bash
+# Verify file checksum
+sha256sum -c SHA256SUMS.txt --ignore-missing
+
+# Verify GitHub build provenance (requires GitHub CLI `gh`)
+gh attestation verify <downloaded-file> --repo orionnmm/algo-play
+```
 
 ---
 

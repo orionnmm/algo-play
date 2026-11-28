@@ -11,6 +11,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build-macos:
@@ -156,6 +158,30 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        working-directory: artifacts
+        run: |
+          find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt*' -printf '%f\n' | sort | xargs sha256sum > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Optional GPG sign checksums and Linux tarball
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        working-directory: artifacts
+        run: |
+          if [ -n "${GPG_PRIVATE_KEY:-}" ]; then
+            echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+            gpg --batch --yes --pinentry-mode loopback --passphrase "${GPG_PASSPHRASE:-}" --armor --detach-sign SHA256SUMS.txt
+            if [ -f AlgoPlay-linux-amd64.tar.gz ]; then
+              gpg --batch --yes --pinentry-mode loopback --passphrase "${GPG_PASSPHRASE:-}" --armor --detach-sign AlgoPlay-linux-amd64.tar.gz
+            fi
+          else
+            echo "GPG_PRIVATE_KEY secret not set; skipping GPG signature."
+          fi
+      - name: Attest build provenance (free SLSA / Sigstore)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: 'artifacts/*'
       - name: List downloaded artifacts
         run: ls -la artifacts
       - uses: softprops/action-gh-release@v2
